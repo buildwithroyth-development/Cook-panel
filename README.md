@@ -1,6 +1,8 @@
 # Cook with Sangeetha – admin panel
 
-React (Vite). So far this is the layout only: sidebar, top bar, routes and empty pages.
+React (Vite). The Products screen is built; the other pages are still empty.
+
+Products needs `Cook-API` running on port 3000 (`npm run dev` there). There is no login yet, so set `AUTH_DISABLED=true` in its `.env`.
 
 ```bash
 npm install
