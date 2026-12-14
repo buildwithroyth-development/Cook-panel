@@ -1,7 +1,10 @@
 export const LOW_STOCK = 25
 
 // Today as YYYY-MM-DD in the shop owner's own time zone.
-const today = () => new Date().toLocaleDateString('en-CA')
+export const today = () => new Date().toLocaleDateString('en-CA')
+
+// Whole days from today until a YYYY-MM-DD date. No date means never.
+export const daysTo = (date) => (date ? Math.round((Date.parse(date) - Date.parse(today())) / 864e5) : Infinity)
 
 export const offerLive = (offer) =>
   offer.pct > 0 && (!offer.start || offer.start <= today()) && (!offer.end || offer.end >= today())

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
-import { CATEGORY_TONE, LOW_STOCK, inr, isLow, offerLive, sellPrice, shownStock } from '../lib/products.js'
+import { Pager, SortHeader, StockPill } from './table.jsx'
+import { CATEGORY_TONE, inr, isLow, offerLive, sellPrice, shownStock } from '../lib/products.js'
 
 const PER_PAGE = 20
 
@@ -15,25 +16,6 @@ const SORT_BY = {
   name: (p) => p.name,
   price: (p) => sellPrice(p, p.sizes[0]),
   stock: shownStock,
-}
-
-function Stock({ product }) {
-  const count = shownStock(product)
-  if (count === 0) return <span className="pill red">Out of stock</span>
-  if (count <= LOW_STOCK) return <span className="pill amber">{count} left</span>
-  return <span className="pill green">{count} in stock</span>
-}
-
-function SortHeader({ id, sort, onSort, children }) {
-  const active = sort.key === id
-  return (
-    <th aria-sort={active ? (sort.dir > 0 ? 'ascending' : 'descending') : undefined}>
-      <button type="button" className="sort" onClick={() => onSort({ key: id, dir: active ? -sort.dir : 1 })}>
-        {children}
-        <span aria-hidden="true">{active ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
-      </button>
-    </th>
-  )
 }
 
 // Tabs, search, table and pages for a set of products.
@@ -157,7 +139,7 @@ export default function ProductList({ products, categories, onEdit, onToggle, sh
                         )}
                       </td>
                       <td className="hide-s"><span className={`tg ${CATEGORY_TONE[name] ?? 'blue'}`}>{name}</span></td>
-                      <td><Stock product={p} /></td>
+                      <td><StockPill count={shownStock(p)} /></td>
                       <td className="r" onClick={(e) => e.stopPropagation()}>
                         <input type="checkbox" className="sw" role="switch" aria-label={`Show ${p.name} on website`} checked={p.visible} onChange={() => onToggle(p)} />
                       </td>
@@ -166,14 +148,7 @@ export default function ProductList({ products, categories, onEdit, onToggle, sh
                 })}
               </tbody>
             </table>
-            <nav className="pager" aria-label="Pages">
-              <span className="muted num">Showing {start + 1}–{start + rows.length} of {list.length}</span>
-              <span className="row">
-                <button type="button" className="btn sm" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>
-                <span className="small b num">Page {current} of {pages}</span>
-                <button type="button" className="btn sm" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button>
-              </span>
-            </nav>
+            <Pager start={start} shown={rows.length} total={list.length} page={current} pages={pages} onPage={setPage} />
           </>
         )}
       </section>

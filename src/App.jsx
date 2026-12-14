@@ -2,11 +2,14 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Categories from './pages/Categories.jsx'
 import Category from './pages/Category.jsx'
+import Dashboard from './pages/Dashboard.jsx'
+import Inventory from './pages/Inventory.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 import Products from './pages/Products.jsx'
+import Reports from './pages/Reports.jsx'
 import { PAGES } from './nav.js'
 
-const SCREENS = { '/products': Products, '/categories': Categories }
+const SCREENS = { '/': Dashboard, '/reports': Reports, '/products': Products, '/categories': Categories, '/inventory': Inventory }
 
 export default function App() {
   return (
