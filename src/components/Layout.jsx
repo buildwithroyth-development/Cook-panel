@@ -6,6 +6,7 @@ import { PAGES } from '../nav.js'
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [mini, setMini] = useState(false)
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -22,8 +23,8 @@ export default function Layout() {
   }, [menuOpen])
 
   return (
-    <div className="app">
-      <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+    <div className={mini ? 'app mini' : 'app'}>
+      <Sidebar open={menuOpen} mini={mini} onNavigate={() => setMenuOpen(false)} onShrink={() => setMini((v) => !v)} />
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
       <div>
         <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(true)} />

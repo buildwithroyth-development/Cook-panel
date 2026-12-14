@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import ConfirmDialog from './ConfirmDialog.jsx'
+import Drawer from './Drawer.jsx'
+import Icon from './Icon.jsx'
 import { api } from '../lib/api.js'
 import { shrinkPhoto } from '../lib/photo.js'
+import { fail, toast } from '../lib/toast.js'
+
+const NEW_CATEGORY = '__new'
 
 let nextKey = 0
 const sizeRow = (s = {}) => ({
@@ -15,7 +21,7 @@ const sizeRow = (s = {}) => ({
 
 const toForm = (product, categories) => ({
   name: product?.name ?? '',
-  categoryId: product?.categoryId ?? categories[0]?.id ?? '',
+  categoryId: product?.categoryId ?? categories[0]?.id ?? NEW_CATEGORY,
   image: product?.image ?? '',
   shelfLife: product?.shelfLife ?? '6 months',
   description: product?.description ?? '',
@@ -47,12 +53,12 @@ function Field({ label, hint, full, children }) {
   )
 }
 
-export default function ProductDrawer({ product, categories, onCategory, onClose, onDone }) {
-  const dialog = useRef(null)
+export default function ProductDrawer({ product, categories, onCategory, onClose, onChanged }) {
+  const closer = useRef(null)
   const [form, setForm] = useState(() => toForm(product, categories))
   const [newCategory, setNewCategory] = useState('')
-  const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const [photo, setPhoto] = useState(null) // a newly chosen photo, uploaded on save
   const [preview, setPreview] = useState('')
   const fileInput = useRef(null)
@@ -76,10 +82,6 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
     fileInput.current.value = ''
   }
 
-  useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
-
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const setOffer = (key) => (e) => setForm((f) => ({ ...f, offer: { ...f.offer, [key]: e.target.value } }))
   const setSize = (key, field) => (e) =>
@@ -87,11 +89,10 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
 
   async function run(task) {
     setBusy(true)
-    setError('')
     try {
       await task()
     } catch (err) {
-      setError(err.message)
+      fail(err.message)
     }
     setBusy(false)
   }
@@ -104,8 +105,9 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
       setNewCategory('')
     })
 
-  function save(e) {
-    e.preventDefault()
+  const save = () => {
+    if (busy) return
+    if (form.categoryId === NEW_CATEGORY) return fail('Choose a category, or add the new one first')
     run(async () => {
       let { image } = form
       if (photo) {
@@ -115,92 +117,119 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
         setPhoto(null)
       }
       await api(product ? `/products/${product.id}` : '/products', { method: product ? 'PUT' : 'POST', body: toBody({ ...form, image }) })
-      onDone()
+      toast('Product saved')
+      onChanged()
+      closer.current()
     })
   }
 
-  function remove() {
-    if (!window.confirm(`Delete “${product.name}”? This cannot be undone.`)) return
+  const remove = () => {
+    setConfirming(false)
     run(async () => {
       await api(`/products/${product.id}`, { method: 'DELETE' })
-      onDone()
+      toast('Product deleted')
+      onChanged()
+      closer.current()
     })
   }
 
-  return (
-    <dialog ref={dialog} className="drawer" onClose={onClose} aria-labelledby="drawer-title">
-      <form onSubmit={save}>
-        <header>
-          <h2 id="drawer-title">{product ? 'Edit product' : 'Add product'}</h2>
-          <button type="button" className="btn sm" onClick={onClose}>Close</button>
-        </header>
+  const source = preview || form.image
 
-        <div className="body form">
-          <div className="full photo">
-            {preview || form.image ? <img className="thumb" src={preview || form.image} alt="Product photo" /> : <span className="thumb" />}
-            <label className="field">
-              <span>Photo</span>
-              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
-              <small>JPG or PNG, resized automatically.</small>
-            </label>
-            {(preview || form.image) && <button type="button" className="btn sm" onClick={removePhoto}>Remove</button>}
-          </div>
+  return (
+    <>
+      <Drawer
+        title={product ? 'Edit product' : 'Add product'}
+        subtitle={product ? product.name : 'It appears on the website once saved.'}
+        onSubmit={save}
+        onClose={onClose}
+        footer={(close, formId) => {
+          closer.current = close
+          return (
+            <>
+              {product && (
+                <button type="button" className="btn danger-text" onClick={() => setConfirming(true)} disabled={busy}>Delete</button>
+              )}
+              <span className="sp" />
+              <button type="button" className="btn" onClick={close}>Cancel</button>
+              <button type="submit" form={formId} className="btn primary" disabled={busy}>Save product</button>
+            </>
+          )
+        }}
+      >
+        <div className="row photo">
+          {source ? (
+            <img className="thumb" src={source} alt="Product photo" style={{ width: 72, height: 72 }} />
+          ) : (
+            <span className="thumb" style={{ width: 72, height: 72 }} />
+          )}
+          <Field label="Photo" hint="JPG or PNG, resized automatically.">
+            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
+          </Field>
+          {source && <button type="button" className="btn sm" onClick={removePhoto}>Remove</button>}
+        </div>
+
+        <div className="form">
           <Field label="Product name" full>
-            <input value={form.name} onChange={set('name')} required />
+            <input name="name" value={form.name} onChange={set('name')} />
           </Field>
           <Field label="Category">
-            <select value={form.categoryId} onChange={set('categoryId')} required>
-              <option value="" disabled>Choose a category</option>
+            <select value={form.categoryId} onChange={set('categoryId')}>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
+              <option value={NEW_CATEGORY}>+ New category…</option>
             </select>
           </Field>
-          <Field label="Or add a new category">
-            <div className="row">
-              <input
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return
-                  e.preventDefault()
-                  if (newCategory.trim()) addCategory()
-                }}
-              />
-              <button type="button" className="btn" onClick={addCategory} disabled={busy || !newCategory.trim()}>Add</button>
-            </div>
-          </Field>
-          <Field label="Shelf life" full>
+          <Field label="Shelf life">
             <input value={form.shelfLife} onChange={set('shelfLife')} />
           </Field>
+          {form.categoryId === NEW_CATEGORY && (
+            <Field label="New category name" full>
+              <div className="row" style={{ flexWrap: 'nowrap' }}>
+                <input
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return
+                    e.preventDefault()
+                    if (newCategory.trim()) addCategory()
+                  }}
+                />
+                <button type="button" className="btn" onClick={addCategory} disabled={busy || !newCategory.trim()}>Add</button>
+              </div>
+            </Field>
+          )}
 
           <div className="full">
-            <h3>Pack sizes</h3>
-            <p className="faint">Selling price is what the customer pays. MRP is the price printed on the pack.</p>
-            <div className="size faint">
+            <h2>Pack sizes</h2>
+            <p className="small faint" style={{ marginBottom: 8 }}>
+              Selling price is what the customer pays. MRP is the price printed on the pack, shown crossed out.
+            </p>
+            <div className="size small b faint">
               <span>Size</span>
-              <span>Price ₹</span>
-              <span>MRP ₹</span>
+              <span>Selling price ₹</span>
+              <span>MRP on pack ₹</span>
               <span>Stock</span>
             </div>
             {form.sizes.map((s) => (
               <div className="size" key={s.key}>
-                <input aria-label="Size" placeholder="500 g" value={s.w} onChange={setSize(s.key, 'w')} required />
-                <input aria-label="Selling price" type="number" min="0.01" step="any" value={s.price} onChange={setSize(s.key, 'price')} required />
-                <input aria-label="MRP" type="number" min="0.01" step="any" value={s.mrp} onChange={setSize(s.key, 'mrp')} />
-                <input aria-label="Stock" type="number" min="0" step="1" value={s.stock} onChange={setSize(s.key, 'stock')} />
+                <input aria-label="Size" placeholder="500 g" value={s.w} onChange={setSize(s.key, 'w')} />
+                <input aria-label="Selling price" type="number" min="1" value={s.price} onChange={setSize(s.key, 'price')} />
+                <input aria-label="MRP" type="number" min="0" value={s.mrp} onChange={setSize(s.key, 'mrp')} />
+                <input aria-label="Stock" type="number" min="0" value={s.stock} onChange={setSize(s.key, 'stock')} />
                 <button
                   type="button"
-                  className="btn sm"
+                  className="btn sm icon quiet"
                   aria-label="Remove size"
                   disabled={form.sizes.length === 1}
                   onClick={() => setForm((f) => ({ ...f, sizes: f.sizes.filter((x) => x.key !== s.key) }))}
                 >
-                  ×
+                  <Icon name="x" size={14} />
                 </button>
               </div>
             ))}
             <button type="button" className="btn sm" onClick={() => setForm((f) => ({ ...f, sizes: [...f.sizes, sizeRow()] }))}>
+              <Icon name="plus" size={14} />
               Add size
             </button>
           </div>
@@ -212,9 +241,9 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
             <textarea rows="2" value={form.ingredients} onChange={set('ingredients')} />
           </Field>
 
-          <h3 className="full">Offer on this product</h3>
-          <Field label="Discount (%)" hint="0 means no offer.">
-            <input type="number" min="0" max="90" step="1" value={form.offer.pct} onChange={setOffer('pct')} />
+          <h2 className="full">Offer on this product</h2>
+          <Field label="Discount (%)" hint="Taken off the selling price. 0 means no offer.">
+            <input type="number" min="0" max="90" value={form.offer.pct} onChange={setOffer('pct')} />
           </Field>
           <Field label="Label shoppers see">
             <input value={form.offer.tag} onChange={setOffer('tag')} placeholder="Diwali special" />
@@ -226,17 +255,16 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
             <input type="date" value={form.offer.end} onChange={setOffer('end')} />
           </Field>
         </div>
-
-        <footer>
-          {error && <p className="error full" role="alert">{error}</p>}
-          {product && (
-            <button type="button" className="btn danger" onClick={remove} disabled={busy}>Delete</button>
-          )}
-          <span className="sp" />
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn primary" disabled={busy}>Save product</button>
-        </footer>
-      </form>
-    </dialog>
+      </Drawer>
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this product?"
+          message={`“${product.name}” will be removed for good. This cannot be undone.`}
+          confirmLabel="Delete product"
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
+    </>
   )
 }

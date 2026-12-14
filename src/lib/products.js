@@ -11,4 +11,23 @@ export const sellPrice = (product, size) =>
 
 export const isLow = (product) => product.sizes.some((s) => s.stock <= LOW_STOCK)
 
-export const inr = (n) => `₹${n.toLocaleString('en-IN')}`
+export const inr = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
+
+// The number shown for a product: its lowest pack when that is low, otherwise the total.
+export const shownStock = (product) => {
+  const lowest = Math.min(...product.sizes.map((s) => s.stock))
+  return lowest <= LOW_STOCK ? lowest : product.sizes.reduce((sum, s) => sum + s.stock, 0)
+}
+
+// Tag colours from the design. New categories are blue.
+export const CATEGORY_TONE = {
+  'Instant Mix': 'amber',
+  'Podi Varieties': 'red',
+  Flour: 'brown',
+  'Health Mix': 'teal',
+  Malt: 'pink',
+  'Mudavattukal Soup Mix': 'green',
+  'Non-Veg Masala': 'brown',
+  Thokku: 'violet',
+  'Veg Masala': 'amber',
+}
