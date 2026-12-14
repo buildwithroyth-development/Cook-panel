@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import Drawer from './Drawer.jsx'
 import Icon from './Icon.jsx'
+import PhotoField, { usePhoto } from './PhotoField.jsx'
 import { api } from '../lib/api.js'
-import { shrinkPhoto } from '../lib/photo.js'
 import { fail, toast } from '../lib/toast.js'
 
 const NEW_CATEGORY = '__new'
@@ -19,10 +19,9 @@ const sizeRow = (s = {}) => ({
   expiry: s.expiry ?? '',
 })
 
-const toForm = (product, categories) => ({
+const toForm = (product, categories, defaultCategory) => ({
   name: product?.name ?? '',
-  categoryId: product?.categoryId ?? categories[0]?.id ?? NEW_CATEGORY,
-  image: product?.image ?? '',
+  categoryId: product?.categoryId ?? defaultCategory ?? categories[0]?.id ?? NEW_CATEGORY,
   shelfLife: product?.shelfLife ?? '6 months',
   description: product?.description ?? '',
   ingredients: product?.ingredients ?? '',
@@ -53,34 +52,13 @@ function Field({ label, hint, full, children }) {
   )
 }
 
-export default function ProductDrawer({ product, categories, onCategory, onClose, onChanged }) {
+export default function ProductDrawer({ product, categories, defaultCategory, onCategory, onClose, onChanged }) {
   const closer = useRef(null)
-  const [form, setForm] = useState(() => toForm(product, categories))
+  const [form, setForm] = useState(() => toForm(product, categories, defaultCategory))
   const [newCategory, setNewCategory] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [photo, setPhoto] = useState(null) // a newly chosen photo, uploaded on save
-  const [preview, setPreview] = useState('')
-  const fileInput = useRef(null)
-
-  useEffect(() => {
-    if (!photo) return setPreview('')
-    const url = URL.createObjectURL(photo)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [photo])
-
-  const choosePhoto = (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-    run(async () => setPhoto(await shrinkPhoto(file)))
-  }
-
-  const removePhoto = () => {
-    setPhoto(null)
-    setForm((f) => ({ ...f, image: '' }))
-    fileInput.current.value = ''
-  }
+  const photo = usePhoto(product?.image ?? '')
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const setOffer = (key) => (e) => setForm((f) => ({ ...f, offer: { ...f.offer, [key]: e.target.value } }))
@@ -109,13 +87,7 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
     if (busy) return
     if (form.categoryId === NEW_CATEGORY) return fail('Choose a category, or add the new one first')
     run(async () => {
-      let { image } = form
-      if (photo) {
-        image = (await api('/images', { method: 'POST', body: photo, type: photo.type })).url
-        // Remember it, so saving again after an error does not upload twice.
-        setForm((f) => ({ ...f, image }))
-        setPhoto(null)
-      }
+      const image = await photo.upload()
       await api(product ? `/products/${product.id}` : '/products', { method: product ? 'PUT' : 'POST', body: toBody({ ...form, image }) })
       toast('Product saved')
       onChanged()
@@ -132,8 +104,6 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
       closer.current()
     })
   }
-
-  const source = preview || form.image
 
   return (
     <>
@@ -156,17 +126,7 @@ export default function ProductDrawer({ product, categories, onCategory, onClose
           )
         }}
       >
-        <div className="row photo">
-          {source ? (
-            <img className="thumb" src={source} alt="Product photo" style={{ width: 72, height: 72 }} />
-          ) : (
-            <span className="thumb" style={{ width: 72, height: 72 }} />
-          )}
-          <Field label="Photo" hint="JPG or PNG, resized automatically.">
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
-          </Field>
-          {source && <button type="button" className="btn sm" onClick={removePhoto}>Remove</button>}
-        </div>
+        <PhotoField photo={photo} />
 
         <div className="form">
           <Field label="Product name" full>

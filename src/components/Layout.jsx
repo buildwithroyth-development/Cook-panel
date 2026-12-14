@@ -10,7 +10,7 @@ export default function Layout() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const page = PAGES.find((p) => p.path === pathname)
+    const page = PAGES.find((p) => p.path === `/${pathname.split('/')[1]}`)
     document.title = `${page ? page.label : 'Store admin'} · Cook with Sangeetha`
     window.scrollTo(0, 0)
   }, [pathname])
