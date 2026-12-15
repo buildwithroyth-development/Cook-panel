@@ -1,12 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
-import Categories from './pages/Categories.jsx'
-import Category from './pages/Category.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import Inventory from './pages/Inventory.jsx'
-import Placeholder from './pages/Placeholder.jsx'
-import Products from './pages/Products.jsx'
-import Reports from './pages/Reports.jsx'
+const Categories = lazy(() => import('./pages/Categories.jsx'))
+const Category = lazy(() => import('./pages/Category.jsx'))
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
+const Inventory = lazy(() => import('./pages/Inventory.jsx'))
+const Placeholder = lazy(() => import('./pages/Placeholder.jsx'))
+const Products = lazy(() => import('./pages/Products.jsx'))
+const Reports = lazy(() => import('./pages/Reports.jsx'))
 import Login from './pages/Login.jsx'
 import { useSession } from './lib/session.jsx'
 import { PAGES } from './nav.js'
@@ -18,6 +19,7 @@ export default function App() {
   if (user === undefined) return <div className="login" role="status" aria-label="Loading" />
   if (!user) return <Login />
   return (
+    <Suspense fallback={<div className="login" role="status" aria-label="Loading" />}>
     <Routes>
       <Route element={<Layout />}>
         {PAGES.map((page) => {
@@ -28,5 +30,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

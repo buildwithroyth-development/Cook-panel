@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth } from './firebase.js'
+import { clearCatalogue } from './catalogue.js'
+import { clearOrders } from './orders.js'
 
 const Session = createContext(null)
 export const useSession = () => useContext(Session)
@@ -18,7 +20,11 @@ export function SessionProvider({ children }) {
   // undefined while we find out, null when signed out
   const [user, setUser] = useState(undefined)
   useEffect(() => onAuthStateChanged(auth, async (u) => {
-    if (!u) return setUser(null)
+    if (!u) {
+      clearCatalogue()
+      clearOrders()
+      return setUser(null)
+    }
     const { claims } = await u.getIdTokenResult()
     if (claims.admin !== true) {
       await signOut(auth)

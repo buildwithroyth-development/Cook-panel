@@ -3,8 +3,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from './api.js'
 import { inr, today } from './products.js'
 
+// Kept between screens so the dashboard and reports open with what was loaded last.
+let cached = null
+
+export function clearOrders() {
+  cached = null
+}
+
 export function useOrders() {
-  const [orders, setOrders] = useState(null)
+  const [orders, setOrdersState] = useState(cached)
+  const setOrders = (list) => {
+    cached = list
+    setOrdersState(list)
+  }
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
