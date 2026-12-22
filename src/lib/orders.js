@@ -74,3 +74,42 @@ export function trend(now, before, label, format = inr) {
   if (now === before) return `Same as ${label}`
   return `${now > before ? '▲' : '▼'} ${format(Math.abs(now - before))} ${now > before ? 'more' : 'less'} than ${label}`
 }
+
+// ---- what the Orders and Customers screens show ----
+
+// Money still to collect or give back on an order, as [words, tone], or null when there is nothing to say.
+export function moneyNote(o) {
+  if (!isSale(o)) return o.status === 'Cancelled' && o.paid > 0 ? [`Refund ${inr(o.paid)}`, 'red'] : null
+  const due = o.total - o.paid
+  return due > 0 ? [`Collect ${inr(due)}`, 'amber'] : due < 0 ? [`Return ${inr(-due)}`, 'red'] : ['Paid', 'green']
+}
+
+// The next job on an order: its label and the status it moves to.
+export const nextStep = (o) =>
+  o.status === 'New' ? ['Mark packed', 'Packed'] : o.status === 'Packed' ? ['Mark delivered', 'Delivered'] : null
+
+export const itemsLine = (o) => {
+  const lines = o.lines ?? []
+  if (!lines.length) return 'No items'
+  return `${lines[0].name} × ${lines[0].q}${lines.length > 1 ? ` +${lines.length - 1} more` : ''}`
+}
+
+export const waLink = (phone) => `https://wa.me/91${String(phone ?? '').replace(/\D/g, '').slice(-10)}`
+
+export const matches = (text, query) => text.toLowerCase().replace(/\s/g, '').includes(query.toLowerCase().replace(/\s/g, ''))
+
+// One entry per phone number, built from the orders.
+export function customersFrom(orders) {
+  const map = new Map()
+  for (const o of orders) {
+    const key = o.phone || o.name
+    const c = map.get(key) ?? { key, name: o.name, phone: o.phone ?? '', email: o.email ?? '', addr: o.addr ?? '', orders: [], spent: 0 }
+    c.orders.push(o)
+    if (isSale(o)) c.spent += o.total
+    map.set(key, c)
+  }
+  return [...map.values()]
+}
+
+export const lastOrderDate = (c) => c.orders.reduce((latest, o) => (o.date > latest ? o.date : latest), '')
+export const dueFrom = (c) => sum(c.orders.filter((o) => isSale(o) && o.total > o.paid), (o) => o.total - o.paid)

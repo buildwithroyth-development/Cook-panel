@@ -4,6 +4,12 @@ import Layout from './components/Layout.jsx'
 const Categories = lazy(() => import('./pages/Categories.jsx'))
 const Category = lazy(() => import('./pages/Category.jsx'))
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
+const Content = lazy(() => import('./pages/Content.jsx'))
+const Coupons = lazy(() => import('./pages/Coupons.jsx'))
+const Customers = lazy(() => import('./pages/Customers.jsx'))
+const Orders = lazy(() => import('./pages/Orders.jsx'))
+const Reviews = lazy(() => import('./pages/Reviews.jsx'))
+const Settings = lazy(() => import('./pages/Settings.jsx'))
 const Inventory = lazy(() => import('./pages/Inventory.jsx'))
 const Placeholder = lazy(() => import('./pages/Placeholder.jsx'))
 const Products = lazy(() => import('./pages/Products.jsx'))
@@ -12,7 +18,19 @@ import Login from './pages/Login.jsx'
 import { useSession } from './lib/session.jsx'
 import { PAGES } from './nav.js'
 
-const SCREENS = { '/': Dashboard, '/reports': Reports, '/products': Products, '/categories': Categories, '/inventory': Inventory }
+const SCREENS = {
+  '/': Dashboard,
+  '/orders': Orders,
+  '/products': Products,
+  '/categories': Categories,
+  '/inventory': Inventory,
+  '/coupons': Coupons,
+  '/customers': Customers,
+  '/reviews': Reviews,
+  '/content': Content,
+  '/reports': Reports,
+  '/settings': Settings,
+}
 
 export default function App() {
   const { user } = useSession()
