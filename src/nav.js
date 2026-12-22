@@ -30,7 +30,8 @@ const ALL = [
     items: [
       { path: '/content', label: 'Website content', icon: 'page', hint: 'Banners, announcement, FAQ, policies and contact details.', soon: true },
       { path: '/reports', label: 'Reports', icon: 'chart', hint: 'Sales, top products and GST.' },
-      { path: '/settings', label: 'Settings', icon: 'gear', hint: 'Store details, payments and staff.', soon: true },
+      { path: '/users', label: 'Users', icon: 'users', hint: 'People who can sign in to this panel.' },
+      { path: '/settings', label: 'Settings', icon: 'gear', hint: 'Store details and payments.', soon: true },
     ],
   },
 ]

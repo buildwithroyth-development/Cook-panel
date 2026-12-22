@@ -8,6 +8,7 @@ const Content = lazy(() => import('./pages/Content.jsx'))
 const Coupons = lazy(() => import('./pages/Coupons.jsx'))
 const Customers = lazy(() => import('./pages/Customers.jsx'))
 const Orders = lazy(() => import('./pages/Orders.jsx'))
+const Users = lazy(() => import('./pages/Users.jsx'))
 const Reviews = lazy(() => import('./pages/Reviews.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
 const Inventory = lazy(() => import('./pages/Inventory.jsx'))
@@ -30,6 +31,7 @@ const SCREENS = {
   '/content': Content,
   '/reports': Reports,
   '/settings': Settings,
+  '/users': Users,
 }
 
 export default function App() {

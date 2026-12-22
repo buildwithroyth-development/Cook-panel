@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -38,6 +38,12 @@ export default function Orders({ label, hint }) {
   const [sort, setSort] = useState({ key: 'date', dir: -1 })
   const [open, setOpen] = useState(null)
   useAutoRefresh(load)
+  // Arriving from the new-order pop-up: open that order once the list has it.
+  useEffect(() => {
+    if (state?.openId === undefined || !orders) return
+    const found = orders.find((o) => String(o.id) === String(state.openId))
+    if (found) setOpen(found)
+  }, [state?.at, orders === null]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const list = (orders ?? [])
     .filter((o) => TABS.find(([key]) => key === tab)[2](o) && (!unpaidOnly || owes(o)) && matches(`${o.id}${o.name}${o.phone ?? ''}`, query))

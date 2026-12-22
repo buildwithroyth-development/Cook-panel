@@ -53,6 +53,29 @@ function build() {
 
 let orders = build()
 
+// In the demo, a new order arrives 12 seconds after the panel first asks for orders, and two more every 12 seconds after that,
+// so the new-order pop-up and the count in the menu can be seen.
+let firstAsk = 0
+let arrivedCount = 0
+function maybeArrive() {
+  firstAsk ||= Date.now()
+  const due = Math.min(3, Math.floor((Date.now() - firstAsk) / 12000))
+  while (arrivedCount < due) {
+    const k = arrivedCount++
+    const [pid, name, w, price] = ITEMS[(k * 2 + 2) % ITEMS.length]
+    const [who, phone, addr] = PEOPLE[(k * 3 + 3) % PEOPLE.length]
+    orders = [
+      {
+        id: 1041 + k, date: today(), time: new Date().toTimeString().slice(0, 5),
+        name: who, phone, email: `${who.split(' ')[0].toLowerCase()}@example.com`, addr,
+        status: 'New', total: price * (k + 1) + 40, paid: 0, pay: 'UPI', source: 'Website',
+        lines: [{ pid, name, w, price, q: k + 1 }],
+      },
+      ...orders,
+    ]
+  }
+}
+
 // The same follow-on changes the real API makes: cash is collected on delivery, a refund leaves nothing paid.
 const followOn = (o, change) => {
   if (change.paid !== undefined) return {}
@@ -69,5 +92,6 @@ export function demoApi(path, method, body) {
     orders = orders.map((o) => (o.id === id ? { ...o, ...body, ...followOn(o, body) } : o))
     return orders.find((o) => o.id === id)
   }
+  maybeArrive()
   return orders
 }

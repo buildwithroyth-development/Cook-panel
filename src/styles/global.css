@@ -273,18 +273,7 @@ th{color:var(--brand)}
 button.stat{text-align:left;border-width:0 0 0 1px;border-style:solid;border-color:var(--line);cursor:pointer}
 .oline{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;align-items:center;margin-bottom:6px}
 .drop{display:grid;gap:4px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.alert{position:fixed;top:68px;right:20px;z-index:40;display:flex;align-items:center;gap:14px;width:420px;max-width:calc(100vw - 28px);background:#C8161D;color:#fff;border:3px solid #fff;border-radius:18px;padding:16px;box-shadow:0 18px 44px rgb(200 22 29/.45);transition:opacity 300ms ease,transform 300ms var(--ease-out)}
-.alert::after{content:"";position:absolute;inset:-3px;border:3px solid #C8161D;border-radius:inherit;pointer-events:none;opacity:0;animation:ping 1.4s var(--ease-out) 3}
-.alert .ring{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#C8161D;display:grid;place-items:center}
-.alert .ring svg{transform-origin:50% 10%;animation:ring 1.4s ease-in-out 3}
-.alert .what{flex:1;min-width:0}.alert .what b{display:block;font:400 20px/1.2 var(--serif);color:#fff}.alert .what div{font-weight:700}
-@keyframes ping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.28)}}
-@keyframes ring{0%,45%,100%{transform:rotate(0)}8%{transform:rotate(18deg)}16%{transform:rotate(-15deg)}24%{transform:rotate(11deg)}32%{transform:rotate(-7deg)}39%{transform:rotate(3deg)}}
-.alert .btn.primary{background:#fff;border-color:#fff;color:#C8161D}.alert .btn.quiet{color:#fff}.alert :focus-visible{outline-color:#fff}
-.btn.hasnew{background:#C8161D;border-color:#C8161D;color:#fff;font-weight:800}
-@starting-style{.alert{opacity:0;transform:translateY(-12px)}}
 @media (max-width:820px){table.stackable td input:not([type=checkbox]){width:100%!important}}
-@media (prefers-reduced-motion:reduce){.alert{transition-property:opacity}.alert::after,.alert .ring svg{animation:none}}
 #toasts{inset:12px 0 auto 0;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);justify-items:center}
 @starting-style{.toast{opacity:0;transform:translateY(-100%)}}
 .toast.out{transform:translateY(-40%)}
@@ -449,8 +438,6 @@ input[type=file] { width: 100%; font-size: 13px; }
 .login-card input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .login-card .btn{height:40px}
 .login-error{color:var(--red);background:var(--red-bg);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600}
-.top .who-mail{font-size:12.5px;color:var(--ink3)}
-@media(max-width:560px){.top .who-mail{display:none}}
 .more{border:1px solid var(--line);border-radius:12px;padding:0 14px}
 .more>summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 0;list-style-position:inside}
 .more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
@@ -533,3 +520,107 @@ table.olist td.hide-m,table.olist th.hide-m{max-width:200px}
 .fold>summary::after{content:"+";font-size:16px;line-height:1;color:var(--ink3)}
 .fold[open]>summary{border-radius:11px 11px 0 0;border-bottom:1px solid var(--line)}
 .fold[open]>summary::after{content:"–"}
+
+/* Menu spacing follows the screen height: roomy on tall screens, tighter on short ones, so there is no dead gap at the bottom and no scrollbar. */
+.side{scrollbar-width:none;padding-block:clamp(10px,2vh,22px)}
+.side::-webkit-scrollbar{display:none}
+@media (min-width:1025px){
+  .side{--row:clamp(30px,4.6vh,46px)}
+  .brand{padding:2px 10px clamp(8px,2vh,22px);gap:12px}
+  .brand .logo{width:44px;height:44px;flex:none}
+  .brand b{font-size:17px;line-height:1.15}
+  .grp{padding:clamp(6px,2vh,24px) 14px clamp(2px,.7vh,8px);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+  .side nav{display:grid;gap:2px}
+  .side .nav{height:var(--row);gap:12px;padding:0 14px;transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out,cubic-bezier(.23,1,.32,1))}
+  .side .nav:active{transform:scale(.98)}
+  .collapse{height:clamp(30px,4.2vh,38px);margin-bottom:clamp(4px,1vh,10px)}
+  .me{padding-top:clamp(8px,1.6vh,16px)}
+}
+@media (prefers-reduced-motion:reduce){.side .nav{transition:background-color 150ms ease,color 150ms ease}.side .nav:active{transform:none}}
+
+/* Menu fills the column: the groups spread out on tall screens instead of leaving a gap above "Shrink menu". */
+@media (min-width:1025px){
+  .side nav{flex:1;display:flex;flex-direction:column;justify-content:space-between;max-height:calc(var(--row)*17);padding-bottom:6px}
+}
+
+/* Motion. Moving between pages happens all day, so a page is only a quick fade (header and content arrive together).
+   The sign-in card is seen rarely, so it gets a small rise. */
+@keyframes page-in{from{opacity:0}}
+@keyframes card-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+main{animation:page-in 140ms var(--ease-out) both}
+.login-card{animation:card-in 280ms var(--ease-out) both}
+.seg button{transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.seg button:active{transform:scale(.97)}
+tbody tr td{transition:background-color 120ms ease}
+@media (prefers-reduced-motion:reduce){main,.login-card{animation:none}.seg button:active{transform:none}}
+
+/* Top bar: where you are on the left; the website link and your account on the right. */
+.top .crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3);font-weight:600}
+.top .crumb span+span::before{content:"/";margin-right:8px;color:var(--line2)}
+.top .crumb [aria-current]{color:var(--ink)}
+.toplink{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink2);transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.toplink:active{transform:scale(.97)}
+.acct{position:relative}
+.acct-btn{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 10px 0 4px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);font-weight:700;font-size:13px;transition:background-color 150ms ease,transform 160ms var(--ease-out)}
+.acct-btn:active{transform:scale(.97)}
+.acct-btn .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:11px;font-weight:800}
+.acct-btn .who-mail{font-size:13px;color:var(--ink)}
+.acct-btn .chev{color:var(--ink3);transition:transform 180ms var(--ease-out)}
+.acct-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);transform-origin:top right;animation:menu-in 150ms var(--ease-out) both}
+.acct-id{display:grid;gap:2px;padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.acct-id b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.acct-id span{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu [role=menuitem]{display:flex;width:100%;align-items:center;height:36px;padding:0 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--red);transition:background-color 120ms ease}
+@keyframes menu-in{from{opacity:0;transform:scale(.96)}}
+@media (hover:hover) and (pointer:fine){.toplink:hover{background:var(--sunk);color:var(--ink)}.acct-btn:hover{background:var(--sunk)}.acct-menu [role=menuitem]:hover{background:var(--red-bg)}}
+@media (max-width:560px){.top .crumb,.acct-btn .who-mail,.toplink{display:none}.acct-btn{padding-right:4px}.acct-btn .chev{display:none}}
+@media (prefers-reduced-motion:reduce){.acct-menu{animation:none}.acct-btn .chev{transition:none}}
+
+/* ---- Sidebar redesign ----
+   Gold is kept for one thing: the page you are on. Everything else is quiet cream on maroon. */
+.side{background:linear-gradient(185deg,#7C1E2C 0%,#5E1520 100%)}
+.side nav{position:relative}
+.brand{align-items:center;border-bottom:1px solid rgb(255 255 255/.12);margin:0 4px clamp(6px,1.4vh,14px);padding:2px 6px clamp(10px,2vh,18px)}
+.brand b{font-size:15px;white-space:nowrap}
+.brand span{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-l)}
+.side .grp{color:rgb(255 255 255/.5);font-weight:700;letter-spacing:.1em}
+.side .nav{position:relative;z-index:1;border-radius:12px;color:rgb(255 255 255/.78);font-weight:600}
+.side .nav .lbl{white-space:nowrap}
+.side .nav svg{flex:none;opacity:.85;transition:color 150ms ease,opacity 150ms ease}
+.side .nav[aria-current]{background:transparent;color:#fff;font-weight:700}
+.side .nav[aria-current] svg{color:var(--gold-l);opacity:1}
+.nav-pill{position:absolute;left:0;top:0;z-index:0;border-radius:12px;pointer-events:none;background:rgb(255 255 255/.13);box-shadow:inset 0 0 0 1px rgb(255 255 255/.14)}
+.nav-pill::before{content:"";position:absolute;left:0;top:25%;bottom:25%;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.nav-pill.ready{transition:transform 240ms var(--ease-drawer)}
+.side .nav:not([aria-current]):hover{background:rgb(255 255 255/.07);color:#fff}
+.side .nav:not([aria-current]):hover svg{opacity:1}
+.side .collapse{border-radius:12px;color:rgb(255 255 255/.6)}
+.side .me{margin:0 2px;padding:10px;border:1px solid rgb(255 255 255/.12);border-radius:14px;background:rgb(255 255 255/.06)}
+.side .me .av{background:var(--gold);color:var(--ink)}
+.side .me .b{color:#fff}
+@media (min-width:1025px){.collapse+.me{margin-top:0}}
+@media (prefers-reduced-motion:reduce){.nav-pill.ready{transition:none}}
+
+/* New-order pop-up: the one thing in the panel that is allowed to ask for attention. */
+.neworder{position:fixed;z-index:40;top:68px;right:20px;width:min(420px,calc(100vw - 28px));display:flex;align-items:center;gap:14px;padding:14px 12px 14px 14px;color:#fff;border-radius:18px;background:linear-gradient(135deg,#7C1E2C,#5E1520);box-shadow:0 18px 44px -12px rgb(94 21 32/.6),inset 0 0 0 1px rgb(255 255 255/.14);animation:order-in 320ms var(--ease-out) both}
+.neworder::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:4px;border-radius:0 4px 4px 0;background:var(--gold)}
+.neworder .bell{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink)}
+.neworder .bell svg{transform-origin:50% 10%;animation:bell-ring 1s ease-in-out 1 300ms both}
+.neworder .what{flex:1;min-width:0;display:grid;gap:2px}
+.neworder .what b{font:400 19px/1.2 var(--serif)}
+.neworder .what span{font-size:12.5px;font-weight:600;color:rgb(255 255 255/.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neworder-x{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:rgb(255 255 255/.7);transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.neworder-x:active{transform:scale(.92)}
+@media (hover:hover) and (pointer:fine){.neworder-x:hover{background:rgb(255 255 255/.14);color:#fff}}
+@keyframes order-in{from{opacity:0;transform:translateY(-12px) scale(.98)}}
+@keyframes bell-ring{0%,45%,100%{transform:rotate(0)}8%{transform:rotate(16deg)}16%{transform:rotate(-13deg)}24%{transform:rotate(9deg)}32%{transform:rotate(-5deg)}39%{transform:rotate(2deg)}}
+@media (max-width:560px){.neworder{top:62px;right:14px}.neworder .btn{display:none}}
+@media (prefers-reduced-motion:reduce){.neworder{animation:none}.neworder .bell svg{animation:none}}
+
+/* Unread-style count on Orders in the menu, like a chat app. */
+.wa-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:#25A55F;color:#fff;font-size:11.5px;font-weight:800;line-height:1;box-shadow:0 0 0 2px #6a1a27;animation:badge-pop 220ms var(--ease-out) both}
+@keyframes badge-pop{from{transform:scale(.6);opacity:0}}
+.app.mini .side .wa-badge{position:absolute;top:2px;right:2px;margin:0;min-width:17px;height:17px;padding:0 4px;font-size:10px}
+.neworder{animation:order-in 320ms var(--ease-out) both}
+@media (prefers-reduced-motion:reduce){.wa-badge{animation:none}}

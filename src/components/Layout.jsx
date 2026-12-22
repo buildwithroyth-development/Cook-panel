@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import OrderAlert, { useNewOrders } from './OrderAlert.jsx'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
 import { PAGES } from '../nav.js'
@@ -8,6 +9,7 @@ export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mini, setMini] = useState(false)
   const { pathname } = useLocation()
+  const { fresh, unseen, hide } = useNewOrders()
 
   useEffect(() => {
     const page = PAGES.find((p) => p.path === `/${pathname.split('/')[1]}`)
@@ -24,11 +26,12 @@ export default function Layout() {
 
   return (
     <div className={mini ? 'app mini' : 'app'}>
-      <Sidebar open={menuOpen} mini={mini} onNavigate={() => setMenuOpen(false)} onShrink={() => setMini((v) => !v)} />
+      <Sidebar unseen={unseen} open={menuOpen} mini={mini} onNavigate={() => setMenuOpen(false)} onShrink={() => setMini((v) => !v)} />
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
       <div>
         <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(true)} />
-        <main>
+        <OrderAlert fresh={fresh} onHide={hide} />
+        <main key={pathname.split('/')[1]}>
           <Outlet />
         </main>
       </div>

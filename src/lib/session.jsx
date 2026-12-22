@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import { auth } from './firebase.js'
 import { clearCatalogue } from './catalogue.js'
 import { clearOrders } from './orders.js'
+import { api } from './api.js'
 
 const Session = createContext(null)
 export const useSession = () => useContext(Session)
@@ -21,7 +22,7 @@ const MESSAGES = {
 }
 
 export function SessionProvider({ children }) {
-  if (SKIP_LOGIN) return <Session.Provider value={{ user: LOCAL_USER, signIn: async () => {}, signOut: () => {} }}>{children}</Session.Provider>
+  if (SKIP_LOGIN) return <Session.Provider value={{ user: LOCAL_USER, signIn: async () => {}, register: async () => {}, resetPassword: async () => {}, signOut: () => {} }}>{children}</Session.Provider>
   // undefined while we find out, null when signed out
   const [user, setUser] = useState(undefined)
   useEffect(() => onAuthStateChanged(auth, async (u) => {
@@ -44,12 +45,25 @@ export function SessionProvider({ children }) {
       const { claims } = await u.getIdTokenResult(true)
       if (claims.admin !== true) {
         await signOut(auth)
-        throw new Error('This account is not an admin.')
+        throw new Error(claims.pending ? 'Your account is waiting for an admin to approve it.' : 'This account is not an admin.')
       }
     } catch (e) {
       throw new Error(MESSAGES[e.code] ?? e.message ?? 'Could not sign in.')
     }
   }
 
-  return <Session.Provider value={{ user, signIn, signOut: () => signOut(auth) }}>{children}</Session.Provider>
+  // Asks for an account. An admin has to approve it before it can sign in.
+  const register = (name, email, password) => api('/auth/register', { method: 'POST', body: { name, email, password } })
+
+  // Firebase emails a reset link. It answers the same whether or not the address has an account.
+  async function resetPassword(email) {
+    try {
+      await sendPasswordResetEmail(auth, email.trim())
+    } catch (e) {
+      if (e.code === 'auth/user-not-found') return
+      throw new Error(MESSAGES[e.code] ?? e.message ?? 'Could not send the email.')
+    }
+  }
+
+  return <Session.Provider value={{ user, signIn, register, resetPassword, signOut: () => signOut(auth) }}>{children}</Session.Provider>
 }
