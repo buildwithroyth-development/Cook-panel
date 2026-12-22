@@ -51,13 +51,18 @@ export function CouponDrawer({ coupon, codes, onSave, onDelete, onClose }) {
             <select value={f.type} onChange={set('type')}><option value="percent">Percent off</option><option value="flat">Rupees off</option></select>
           </label>
           <label className="field"><span>{f.type === 'percent' ? 'Percent' : 'Rupees off'}</span><input type="number" min="0" value={f.value} onChange={set('value')} /></label>
-          {f.type === 'percent' && (
-            <label className="field"><span>Up to (₹)</span><input type="number" min="0" value={f.max || ''} onChange={set('max')} placeholder="No cap" /></label>
-          )}
           <label className="field"><span>Minimum order (₹)</span><input type="number" min="0" value={f.min || ''} onChange={set('min')} placeholder="None" /></label>
-          <label className="field"><span>Times it can be used</span><input type="number" min="0" value={f.limit || ''} onChange={set('limit')} placeholder="No limit" /></label>
-          <label className="field"><span>Starts</span><input type="date" value={f.start} onChange={set('start')} /></label>
           <label className="field"><span>Ends</span><input type="date" value={f.end} onChange={set('end')} /></label>
+          <details className="more full" open={Boolean(f.max || f.limit || f.start)}>
+            <summary>More options</summary>
+            <div className="form">
+              {f.type === 'percent' && (
+                <label className="field"><span>Up to (₹)</span><input type="number" min="0" value={f.max || ''} onChange={set('max')} placeholder="No cap" /></label>
+              )}
+              <label className="field"><span>Times it can be used</span><input type="number" min="0" value={f.limit || ''} onChange={set('limit')} placeholder="No limit" /></label>
+              <label className="field"><span>Starts</span><input type="date" value={f.start} onChange={set('start')} /></label>
+            </div>
+          </details>
           <label className="row b full">Active <Switch checked={f.on} label="Active" onChange={(on) => setF({ ...f, on })} /></label>
         </div>
       </Drawer>

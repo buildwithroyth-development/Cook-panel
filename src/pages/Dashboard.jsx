@@ -4,7 +4,8 @@ import LoadError from '../components/LoadError.jsx'
 import { HBars, WeekChart } from '../components/charts.jsx'
 import { StockPill } from '../components/table.jsx'
 import { useCatalogue } from '../lib/catalogue.js'
-import { LABEL, TONE, amountDue, byDay, isToDo, niceDay, rank, salesBetween, shift, sum, trend, useOrders } from '../lib/orders.js'
+import StatusSelect from '../components/StatusSelect.jsx'
+import { useAutoRefresh, amountDue, byDay, isToDo, niceDay, rank, salesBetween, shift, sum, trend, useOrders } from '../lib/orders.js'
 import { LOW_STOCK, inr, today } from '../lib/products.js'
 
 function greeting() {
@@ -28,6 +29,7 @@ export default function Dashboard() {
   const error = stock.error || sales.error
   const { orders } = sales
   const { products } = stock
+  useAutoRefresh(sales.load)
 
   if (!orders || !products) {
     return error ? (
@@ -43,7 +45,6 @@ export default function Dashboard() {
   const weekBefore = sum(salesBetween(orders, shift(now, -13), shift(now, -7)), (o) => o.total)
   const todayTotal = week[6].sales
   const toDo = orders.filter(isToDo)
-  const toPack = toDo.filter((o) => o.status === 'New').length
   const unpaid = orders.filter((o) => amountDue(o) > 0)
   const low = products
     .flatMap((product) => product.sizes.map((size) => ({ product, size })))
@@ -53,8 +54,8 @@ export default function Dashboard() {
 
   const tiles = [
     ['green', 'chart', "Today's sales", inr(todayTotal), trend(todayTotal, week[5].sales, 'yesterday'), '/reports', { range: 'today' }],
-    ['blue', 'bag', 'Orders to do', toDo.length, toPack ? `${toPack} still to pack` : 'All packed', '/orders'],
-    ['amber', 'tag', 'Money to collect', inr(sum(unpaid, amountDue)), `From ${unpaid.length} order${unpaid.length === 1 ? '' : 's'}`, '/orders'],
+    ['blue', 'bag', 'Orders to do', toDo.length, toDo.length ? 'Waiting for delivery' : 'Nothing waiting', '/orders'],
+    ['amber', 'tag', 'Money to collect', inr(sum(unpaid, amountDue)), `From ${unpaid.length} order${unpaid.length === 1 ? '' : 's'}`, '/orders', { unpaid: true }],
     ['red', 'warn', 'Low stock', low.length, `Packs with ${LOW_STOCK} or fewer`, '/inventory', { tile: 'low' }],
   ]
 
@@ -104,7 +105,7 @@ export default function Dashboard() {
                         <div className="small faint">{o.lines[0]?.name} × {o.lines[0]?.q}{o.lines.length > 1 && ` +${o.lines.length - 1} more`}</div>
                       </td>
                       <td className="num b">{inr(o.total)}</td>
-                      <td><span className={`pill ${TONE[o.status]}`}>{LABEL[o.status]}</span></td>
+                      <td><StatusSelect order={o} onChanged={sales.load} /></td>
                     </tr>
                   ))}
                 </tbody>

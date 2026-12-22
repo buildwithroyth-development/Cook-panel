@@ -7,6 +7,10 @@ import { clearOrders } from './orders.js'
 const Session = createContext(null)
 export const useSession = () => useContext(Session)
 
+// On your own computer only: VITE_SKIP_LOGIN=true opens the panel without signing in. A built (deployed) panel ignores it.
+const SKIP_LOGIN = import.meta.env.DEV && import.meta.env.VITE_SKIP_LOGIN === 'true'
+const LOCAL_USER = { email: 'local test, not signed in' }
+
 const MESSAGES = {
   'auth/invalid-credential': 'The email or password is not right.',
   'auth/invalid-email': 'Enter a valid email address.',
@@ -17,6 +21,7 @@ const MESSAGES = {
 }
 
 export function SessionProvider({ children }) {
+  if (SKIP_LOGIN) return <Session.Provider value={{ user: LOCAL_USER, signIn: async () => {}, signOut: () => {} }}>{children}</Session.Provider>
   // undefined while we find out, null when signed out
   const [user, setUser] = useState(undefined)
   useEffect(() => onAuthStateChanged(auth, async (u) => {

@@ -31,7 +31,7 @@ export default function Reviews({ label, hint }) {
   return (
     <>
       <PageHeader title={label} hint={hint} />
-      <LocalNote>Sample reviews, saved on this computer only for now. Shoppers' reviews do not reach this screen yet.</LocalNote>
+      <LocalNote>These are sample reviews, saved on this computer only. Shoppers' reviews do not reach this screen yet.</LocalNote>
       <div className="half sumrow">
         <section className="card pad">
           <small className="b muted">Average rating</small>
@@ -61,7 +61,7 @@ export default function Reviews({ label, hint }) {
       </div>
       <section className="card">
         {list.length === 0 ? (
-          <Empty title={`Nothing ${tab.toLowerCase()}`} note={rating ? 'Try another rating.' : "You're all caught up."} />
+          <Empty title={`Nothing ${tab.toLowerCase()}`} note={rating ? 'Try another rating.' : 'No reviews waiting.'} />
         ) : (
           list.map((r) => (
             <article key={r.id} className={`review${r.stars <= 2 ? ' low' : ''}`}>

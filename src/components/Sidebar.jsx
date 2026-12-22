@@ -1,8 +1,11 @@
 import { NavLink } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { NAV } from '../nav.js'
+import { useSession } from '../lib/session.jsx'
 
 export default function Sidebar({ open, mini, onNavigate, onShrink }) {
+  const { user } = useSession()
+  const email = user?.email ?? ''
   return (
     <aside id="sidebar" className={open ? 'side open' : 'side'}>
       <div className="brand">
@@ -30,9 +33,9 @@ export default function Sidebar({ open, mini, onNavigate, onShrink }) {
         <span className="lbl">Shrink menu</span>
       </button>
       <div className="me">
-        <span className="av">SO</span>
+        <span className="av">{email.slice(0, 2).toUpperCase() || 'AD'}</span>
         <div className="who">
-          <div className="b small">Store Owner</div>
+          <div className="b small" title={email}>{email.split('@')[0] || 'Store admin'}</div>
           <div className="small faint">Admin</div>
         </div>
       </div>

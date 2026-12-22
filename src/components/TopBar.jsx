@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx'
 import { useSession } from '../lib/session.jsx'
 
-const STORE_URL = 'https://gorgeous-syrniki-ae80cd.netlify.app/'
+const STORE_URL = import.meta.env.VITE_STORE_URL || 'https://gorgeous-syrniki-ae80cd.netlify.app/'
 
 export default function TopBar({ menuOpen, onMenu }) {
   const { user, signOut } = useSession()

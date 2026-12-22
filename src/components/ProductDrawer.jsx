@@ -163,19 +163,19 @@ export default function ProductDrawer({ product, categories, defaultCategory, on
           <div className="full">
             <h2>Pack sizes</h2>
             <p className="small faint" style={{ marginBottom: 8 }}>
-              Selling price is what the customer pays. MRP is the price printed on the pack, shown crossed out.
+              Selling price is what the customer pays. Original price is printed on the pack and shown crossed out; leave it empty if there is none.
             </p>
             <div className="size small b faint">
               <span>Size</span>
               <span>Selling price ₹</span>
-              <span>MRP on pack ₹</span>
+              <span>Original price ₹</span>
               <span>Stock</span>
             </div>
             {form.sizes.map((s) => (
               <div className="size" key={s.key}>
                 <input aria-label="Size" placeholder="500 g" value={s.w} onChange={setSize(s.key, 'w')} />
                 <input aria-label="Selling price" type="number" min="1" value={s.price} onChange={setSize(s.key, 'price')} />
-                <input aria-label="MRP" type="number" min="0" value={s.mrp} onChange={setSize(s.key, 'mrp')} />
+                <input aria-label="Original price" type="number" min="0" value={s.mrp} onChange={setSize(s.key, 'mrp')} />
                 <input aria-label="Stock" type="number" min="0" value={s.stock} onChange={setSize(s.key, 'stock')} />
                 <button
                   type="button"
@@ -194,6 +194,9 @@ export default function ProductDrawer({ product, categories, defaultCategory, on
             </button>
           </div>
 
+          <details className="more full" open={Boolean(form.description || form.ingredients || Number(form.offer.pct))}>
+            <summary>More details: description, ingredients and offer</summary>
+            <div className="form">
           <Field label="Description" full>
             <textarea rows="3" value={form.description} onChange={set('description')} />
           </Field>
@@ -214,6 +217,8 @@ export default function ProductDrawer({ product, categories, defaultCategory, on
           <Field label="Ends">
             <input type="date" value={form.offer.end} onChange={setOffer('end')} />
           </Field>
+            </div>
+          </details>
         </div>
       </Drawer>
       {confirming && (

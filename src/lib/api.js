@@ -1,9 +1,16 @@
+import { demoApi } from './demoOrders.js'
 import { auth } from './firebase.js'
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
 // Objects are sent as JSON. Give `type` to send text or a file as it is.
+const DEMO = import.meta.env.DEV && import.meta.env.VITE_DEMO_ORDERS === 'true'
+
 export async function api(path, { method = 'GET', body, type } = {}) {
+  if (DEMO) {
+    const fake = demoApi(path, method, body)
+    if (fake !== undefined) return structuredClone(fake)
+  }
   let res
   try {
     const token = await auth.currentUser?.getIdToken()

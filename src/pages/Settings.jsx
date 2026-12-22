@@ -66,7 +66,7 @@ export default function Settings({ label, hint }) {
   return (
     <>
       <PageHeader title={label} hint={hint} />
-      <LocalNote>Saved on this computer as you type. Sign-in access is still managed in Firebase.</LocalNote>
+      <LocalNote>Saved on this computer only for now. Who can sign in is still managed in Firebase.</LocalNote>
       <div className="setwrap">
         <nav className="setnav" aria-label="Settings sections">
           {SECTIONS.map(([id, name]) => (

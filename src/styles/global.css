@@ -119,7 +119,7 @@ dialog{border:0;color:inherit;background:var(--surface)}
 @starting-style{.drawer[open]::backdrop{background:rgb(0 0 0/0)}}
 .drawer>header{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
 .drawer>header>div{flex:1}
-.drawer .body{flex:1;overflow:auto;padding:20px;display:grid;gap:20px;align-content:start}
+.drawer .body{flex:1;overflow:auto;padding:20px;display:grid;gap:20px;align-content:start;grid-auto-rows:max-content}
 .drawer>footer{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .drawer>footer .sp{flex:1}
 .size{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 30px;gap:6px;align-items:center;margin-bottom:6px}
@@ -315,8 +315,8 @@ button.stat.kpi{cursor:pointer}button.stat.kpi:active{transform:scale(.98)}
 [data-live]{scroll-margin-top:70px}
 @media (max-width:820px){
  table.stackable.olist tr{grid-template-areas:"order amount" "cust cust" "status next"}
- table.stackable.olist td:nth-child(1){grid-area:order}table.stackable.olist td:nth-child(2){grid-area:cust;justify-self:start}table.stackable.olist td:nth-child(3){grid-area:amount;justify-self:end;text-align:right}
- table.stackable.olist td:nth-child(4){grid-area:status;justify-self:start;align-self:center}table.stackable.olist td:nth-child(5){grid-area:next;justify-self:end}
+ table.stackable.olist .c-order{grid-area:order}table.stackable.olist .c-cust{grid-area:cust;justify-self:start}table.stackable.olist .c-amt{grid-area:amount;justify-self:end;text-align:right}
+ table.stackable.olist .c-status{grid-area:status;justify-self:start;align-self:center}table.stackable.olist .c-next{grid-area:next;justify-self:end}
 }
 @media (max-width:820px){table.stackable,table.stackable tbody{display:block;width:100%}}
 
@@ -346,7 +346,7 @@ td .tg{margin-top:4px}
 @media (max-width:1060px){.setwrap{grid-template-columns:minmax(0,1fr)}.setnav{display:none}}
 @media (max-width:540px){table.staff,table.staff tbody,table.staff td{display:block}table.staff tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}table.staff td{border:0;padding:0}table.staff td:first-child{width:100%;overflow-wrap:anywhere}}
 .only-s{display:none}
-@media (max-width:820px){.only-s{display:inline}table.stackable.cust td:last-child{grid-column:2;justify-self:end}table.stackable.cust td:nth-child(5):has(.faint){visibility:hidden}}
+@media (max-width:820px){.only-s{display:inline}table.stackable.cust td:last-child{grid-column:2;justify-self:end}}
 
 /* sidebar */
 .side nav .nav{flex:none}
@@ -451,3 +451,73 @@ input[type=file] { width: 100%; font-size: 13px; }
 .login-error{color:var(--red);background:var(--red-bg);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600}
 .top .who-mail{font-size:12.5px;color:var(--ink3)}
 @media(max-width:560px){.top .who-mail{display:none}}
+.more{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.more>summary{cursor:pointer;font-weight:600;font-size:14px;padding:12px 0;list-style-position:inside}
+.more[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+.more>.form{padding-bottom:14px}
+.olist .acts{display:inline-flex;gap:6px}.olist .prod .av{width:30px;height:30px;font-size:11px}.olist td{padding-top:9px;padding-bottom:9px}.olist .c-amt{white-space:nowrap}
+table.olist td.hide-m,table.olist th.hide-m{max-width:200px}
+@media (max-width:1180px){.hide-m{display:none}}
+
+/* Status pill and its menu */
+.sx{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 9px 0 10px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap;transition:background-color 120ms ease,box-shadow 120ms ease}
+.sx i,.sx-menu i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.sx svg{opacity:.55;margin-left:1px}
+.sx:active{transform:scale(.97)}
+.sx:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sx:disabled{opacity:.55;cursor:wait}
+.sx-menu li[data-tone=amber] i{--c:var(--amber)}.sx-menu li[data-tone=blue] i{--c:var(--blue)}.sx-menu li[data-tone=green] i{--c:var(--green)}.sx-menu li[data-tone=red] i{--c:var(--red)}
+.sx.amber{background:var(--amber-bg);color:var(--amber)}.sx.blue{background:var(--blue-bg);color:var(--blue)}.sx.green{background:var(--green-bg);color:var(--green)}.sx.red{background:var(--red-bg);color:var(--red)}
+@media (hover:hover) and (pointer:fine){.sx:hover{box-shadow:0 0 0 3px rgb(0 0 0/.05)}}
+.sx-scrim{position:fixed;inset:0;z-index:60}
+.sx-menu{position:fixed;z-index:61;min-width:156px;margin:0;padding:5px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.14),0 2px 6px rgb(0 0 0/.06);transform-origin:top left;animation:sx-in 140ms cubic-bezier(.23,1,.32,1)}
+.sx-menu.up{transform:translateY(-100%);transform-origin:bottom left;animation-name:sx-in-up}
+.sx-menu li{display:flex;align-items:center;gap:9px;height:32px;padding:0 10px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.sx-menu li i{background:var(--c)}
+.sx-menu li.on{background:var(--sunk)}
+.sx-menu li span{flex:1}
+.sx-menu li svg{color:var(--ink3)}
+.sx-menu li.split{margin-top:5px;position:relative}
+.sx-menu li.split::before{content:"";position:absolute;left:8px;right:8px;top:-3px;border-top:1px solid var(--line)}
+@keyframes sx-in{from{opacity:0;transform:scale(.97)}}
+@keyframes sx-in-up{from{opacity:0;transform:translateY(-100%) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.sx-menu{animation:none}.sx:active{transform:none}}
+.payrow{display:inline-flex;align-items:center;gap:8px}
+.payicon{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:28px;padding:0 8px;border-radius:7px;background:#fff;border:1px solid var(--line);flex:none}.payicon img{display:block;height:14px;width:auto;max-width:34px}
+
+/* Order drawer */
+.od-top{display:flex;align-items:center;gap:10px}
+.od-money{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.od-money>div{padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.od-money>div+div{border-left:1px solid var(--line)}
+.od-money small{color:var(--ink3);font-size:12px;font-weight:600}
+.od-money b{font-size:18px}
+.od-money .owe b{color:var(--amber)}
+.od-card{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.od-card h3{border-radius:11px 11px 0 0;font-size:12.5px;font-weight:700;color:var(--ink2);padding:11px 14px;background:var(--sunk);border-bottom:1px solid var(--line);margin:0}
+.od-card h3 .faint{margin-left:4px}
+.od-line{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 14px}
+.od-line+.od-line{border-top:1px solid var(--line)}
+.od-q{color:var(--brand);font-weight:700}
+.od-cust{display:flex;align-items:center;gap:12px;padding:14px}
+.od-cust>div{flex:1;min-width:0}
+.od-acts{display:flex;gap:6px;flex:none}
+.od-addr{padding:12px 14px 14px;border-top:1px solid var(--line)}
+.od-addr small{color:var(--ink3);font-size:12px;font-weight:600}
+.od-addr p{margin-top:3px;color:var(--ink)}
+.il{line-height:1.5}.il b{color:var(--brand)}
+
+/* Small tables inside drawers */
+.kv,.mini{width:100%;font-size:13px}
+.kv th{width:96px;text-align:left;font-size:12.5px;font-weight:600;color:var(--ink3);padding:9px 14px;border:0;background:none;white-space:nowrap}
+.kv td{padding:9px 14px 9px 0;border:0}
+.kv tr+tr>*{border-top:1px solid var(--line)}
+.mini th{padding:8px 14px;font-size:11.5px;background:none}
+.mini td{padding:9px 14px}
+.mini th.r,.mini td.r{text-align:right}
+.scroll-x{overflow-x:auto}
+.od-card h3{display:flex;align-items:center;justify-content:space-between;gap:8px}.od-card h3 .od-acts{margin:-4px 0}
+.mini tfoot td{border-top:1px solid var(--line);background:var(--sunk);font-weight:600}
+.kv td{padding-right:14px}
+.btn.payit{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 1px 2px rgb(30 107 69/.25)}
+@media (hover:hover) and (pointer:fine){.btn.payit:hover{filter:brightness(1.08)}}

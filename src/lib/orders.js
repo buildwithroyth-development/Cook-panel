@@ -10,6 +10,19 @@ export function clearOrders() {
   cached = null
 }
 
+// Reload orders every minute and whenever the admin comes back to this tab.
+export function useAutoRefresh(load) {
+  useEffect(() => {
+    const again = () => document.visibilityState === 'visible' && load()
+    const timer = setInterval(again, 60000)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [load])
+}
+
 export function useOrders() {
   const [orders, setOrdersState] = useState(cached)
   const setOrders = (list) => {
@@ -34,7 +47,7 @@ export function useOrders() {
   return { orders, error, load }
 }
 
-export const LABEL = { New: 'To pack', Packed: 'To deliver', Delivered: 'Delivered', Cancelled: 'Cancelled', Refunded: 'Refunded' }
+export const LABEL = { New: 'Placed', Packed: 'Packed', Delivered: 'Delivered', Cancelled: 'Cancelled', Refunded: 'Refunded' }
 export const TONE = { New: 'amber', Packed: 'blue', Delivered: 'green', Cancelled: 'red', Refunded: 'red' }
 
 export const isSale = (o) => o.status !== 'Cancelled' && o.status !== 'Refunded'

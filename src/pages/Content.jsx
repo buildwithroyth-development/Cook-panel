@@ -158,7 +158,7 @@ export default function Content({ label, hint }) {
   return (
     <>
       <PageHeader title={label} hint={hint} actions={<button type="button" className="btn danger-text" onClick={() => setResetting(true)}>Reset all</button>} />
-      <LocalNote>Changes are saved on this computer as you type. They do not reach the website yet.</LocalNote>
+      <LocalNote />
       <div className="bar">
         <Seg
           tabs={[
