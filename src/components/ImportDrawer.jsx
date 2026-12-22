@@ -71,7 +71,7 @@ export default function ImportDrawer({ onClose, onImported }) {
         <input type="file" accept=".csv,text/csv" onChange={choose} />
       </label>
       <p className="small muted">
-        One row for each pack size. Add an mrp column if you have it.{' '}
+        One row for each pack size. An mrp column is optional.{' '}
         <a className="link" href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE)}`} download="products-sample.csv">
           Download a sample
         </a>

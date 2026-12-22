@@ -3,6 +3,7 @@ import ConfirmDialog from './ConfirmDialog.jsx'
 import Drawer from './Drawer.jsx'
 import Icon from './Icon.jsx'
 import PhotoField, { usePhoto } from './PhotoField.jsx'
+import { Switch } from './ui.jsx'
 import { api } from '../lib/api.js'
 import { fail, toast } from '../lib/toast.js'
 
@@ -37,7 +38,8 @@ const toBody = (form) => ({
   sizes: form.sizes.map(({ key, ...s }) => ({
     ...s,
     price: Number(s.price),
-    mrp: s.mrp === '' ? null : Number(s.mrp),
+    // An old printed price that is now below the selling price would be refused by the API, so drop it.
+    mrp: s.mrp === '' || Number(s.mrp) < Number(s.price) ? null : Number(s.mrp),
     stock: Number(s.stock || 0),
   })),
 })
@@ -109,7 +111,7 @@ export default function ProductDrawer({ product, categories, defaultCategory, on
     <>
       <Drawer
         title={product ? 'Edit product' : 'Add product'}
-        subtitle={product ? product.name : 'It appears on the website once saved.'}
+        subtitle={product ? product.name : 'It is saved in your catalogue.'}
         onSubmit={save}
         onClose={onClose}
         footer={(close, formId) => {
@@ -126,100 +128,119 @@ export default function ProductDrawer({ product, categories, defaultCategory, on
           )
         }}
       >
-        <PhotoField photo={photo} />
-
-        <div className="form">
-          <Field label="Product name" full>
-            <input name="name" value={form.name} onChange={set('name')} />
-          </Field>
-          <Field label="Category">
-            <select value={form.categoryId} onChange={set('categoryId')}>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-              <option value={NEW_CATEGORY}>+ New category…</option>
-            </select>
-          </Field>
-          <Field label="Shelf life">
-            <input value={form.shelfLife} onChange={set('shelfLife')} />
-          </Field>
-          {form.categoryId === NEW_CATEGORY && (
-            <Field label="New category name" full>
-              <div className="row" style={{ flexWrap: 'nowrap' }}>
-                <input
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter') return
-                    e.preventDefault()
-                    if (newCategory.trim()) addCategory()
-                  }}
-                />
-                <button type="button" className="btn" onClick={addCategory} disabled={busy || !newCategory.trim()}>Add</button>
-              </div>
-            </Field>
-          )}
-
-          <div className="full">
-            <h2>Pack sizes</h2>
-            <p className="small faint" style={{ marginBottom: 8 }}>
-              Selling price is what the customer pays. Original price is printed on the pack and shown crossed out; leave it empty if there is none.
-            </p>
-            <div className="size small b faint">
-              <span>Size</span>
-              <span>Selling price ₹</span>
-              <span>Original price ₹</span>
-              <span>Stock</span>
+        <section className="od-card">
+          <h3>
+            Basics
+            <label className="row small b" style={{ gap: 8 }}>
+              {form.visible ? 'Visible to shoppers' : 'Hidden from shoppers'}
+              <Switch checked={form.visible} label="Show on the website" onChange={(visible) => setForm((f) => ({ ...f, visible }))} />
+            </label>
+          </h3>
+          <div className="od-body">
+            <PhotoField photo={photo} />
+            <div className="form">
+              <Field label="Product name" full>
+                <input name="name" value={form.name} onChange={set('name')} />
+              </Field>
+              <Field label="Category">
+                <select value={form.categoryId} onChange={set('categoryId')}>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                  <option value={NEW_CATEGORY}>+ New category…</option>
+                </select>
+              </Field>
+              <Field label="Shelf life">
+                <input value={form.shelfLife} onChange={set('shelfLife')} />
+              </Field>
+              {form.categoryId === NEW_CATEGORY && (
+                <Field label="New category name" full>
+                  <div className="row" style={{ flexWrap: 'nowrap' }}>
+                    <input
+                      value={newCategory}
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return
+                        e.preventDefault()
+                        if (newCategory.trim()) addCategory()
+                      }}
+                    />
+                    <button type="button" className="btn" onClick={addCategory} disabled={busy || !newCategory.trim()}>Add</button>
+                  </div>
+                </Field>
+              )}
             </div>
-            {form.sizes.map((s) => (
-              <div className="size" key={s.key}>
-                <input aria-label="Size" placeholder="500 g" value={s.w} onChange={setSize(s.key, 'w')} />
-                <input aria-label="Selling price" type="number" min="1" value={s.price} onChange={setSize(s.key, 'price')} />
-                <input aria-label="Original price" type="number" min="0" value={s.mrp} onChange={setSize(s.key, 'mrp')} />
-                <input aria-label="Stock" type="number" min="0" value={s.stock} onChange={setSize(s.key, 'stock')} />
-                <button
-                  type="button"
-                  className="btn sm icon quiet"
-                  aria-label="Remove size"
-                  disabled={form.sizes.length === 1}
-                  onClick={() => setForm((f) => ({ ...f, sizes: f.sizes.filter((x) => x.key !== s.key) }))}
-                >
-                  <Icon name="x" size={14} />
-                </button>
-              </div>
-            ))}
+          </div>
+        </section>
+
+        <section className="od-card">
+          <h3>Pack sizes and prices <span className="faint">{form.sizes.length}</span></h3>
+          <div className="scroll-x">
+            <table className="mini sizes">
+              <thead>
+                <tr><th>Size</th><th>Price ₹</th>{Number(form.offer.pct) > 0 && <th>With offer</th>}<th>Stock</th><th /></tr>
+              </thead>
+              <tbody>
+                {form.sizes.map((s) => (
+                  <tr key={s.key}>
+                    <td><input aria-label="Size" placeholder="500 g" value={s.w} onChange={setSize(s.key, 'w')} /></td>
+                    <td><input aria-label="Price" type="number" min="1" value={s.price} onChange={setSize(s.key, 'price')} /></td>
+                    {Number(form.offer.pct) > 0 && <td className="num muted">{s.price ? `₹${Math.round(Number(s.price) * (1 - Number(form.offer.pct) / 100))}` : '—'}</td>}
+                    <td><input aria-label="Stock" type="number" min="0" value={s.stock} onChange={setSize(s.key, 'stock')} /></td>
+                    <td className="r">
+                      <button
+                        type="button"
+                        className="btn sm icon quiet"
+                        aria-label="Remove size"
+                        disabled={form.sizes.length === 1}
+                        onClick={() => setForm((f) => ({ ...f, sizes: f.sizes.filter((x) => x.key !== s.key) }))}
+                      >
+                        <Icon name="x" size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="od-foot">
             <button type="button" className="btn sm" onClick={() => setForm((f) => ({ ...f, sizes: [...f.sizes, sizeRow()] }))}>
               <Icon name="plus" size={14} />
               Add size
             </button>
+            <small className="faint">One price for each size. A sale goes in the offer below.</small>
           </div>
+        </section>
 
-          <details className="more full" open={Boolean(form.description || form.ingredients || Number(form.offer.pct))}>
-            <summary>More details: description, ingredients and offer</summary>
-            <div className="form">
-          <Field label="Description" full>
-            <textarea rows="3" value={form.description} onChange={set('description')} />
-          </Field>
-          <Field label="Ingredients" full>
-            <textarea rows="2" value={form.ingredients} onChange={set('ingredients')} />
-          </Field>
+        <section className="od-card">
+          <h3>Description and ingredients</h3>
+          <div className="od-body">
+            <Field label="Description" full>
+              <textarea rows="3" value={form.description} onChange={set('description')} />
+            </Field>
+            <Field label="Ingredients" full>
+              <textarea rows="2" value={form.ingredients} onChange={set('ingredients')} />
+            </Field>
+          </div>
+        </section>
 
-          <h2 className="full">Offer on this product</h2>
-          <Field label="Discount (%)" hint="Taken off the selling price. 0 means no offer.">
-            <input type="number" min="0" max="90" value={form.offer.pct} onChange={setOffer('pct')} />
-          </Field>
-          <Field label="Label shoppers see">
-            <input value={form.offer.tag} onChange={setOffer('tag')} placeholder="Diwali special" />
-          </Field>
-          <Field label="Starts">
-            <input type="date" value={form.offer.start} onChange={setOffer('start')} />
-          </Field>
-          <Field label="Ends">
-            <input type="date" value={form.offer.end} onChange={setOffer('end')} />
-          </Field>
-            </div>
-          </details>
-        </div>
+        <section className="od-card">
+          <h3>Offer on this product{Number(form.offer.pct) > 0 && <span className="tg green">{form.offer.pct}% off</span>}</h3>
+          <div className="od-body form">
+            <Field label="Discount (%)" hint="Taken off the price. 0 means no offer.">
+              <input type="number" min="0" max="90" value={form.offer.pct} onChange={setOffer('pct')} />
+            </Field>
+            <Field label="Label shoppers see">
+              <input value={form.offer.tag} onChange={setOffer('tag')} placeholder="Diwali special" />
+            </Field>
+            <Field label="Starts">
+              <input type="date" value={form.offer.start} onChange={setOffer('start')} />
+            </Field>
+            <Field label="Ends">
+              <input type="date" value={form.offer.end} onChange={setOffer('end')} />
+            </Field>
+          </div>
+        </section>
       </Drawer>
       {confirming && (
         <ConfirmDialog
