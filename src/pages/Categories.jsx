@@ -1,17 +1,22 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AllPhotoDrawer from '../components/AllPhotoDrawer.jsx'
 import CategoryDrawer from '../components/CategoryDrawer.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { useCatalogue } from '../lib/catalogue.js'
 import { isLow } from '../lib/products.js'
+import { useFetch } from '../lib/useFetch.js'
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 export default function Categories({ label, hint }) {
   const { products, categories, error, load, toggle } = useCatalogue()
   const [editing, setEditing] = useState(null) // a category, 'new', or null
+
+  const allPhoto = useFetch('/categories/all-photo') // the "All" circle is not a category
+  const [editingAll, setEditingAll] = useState(false)
 
   const inCategory = (id) => products.filter((p) => p.categoryId === id)
 
@@ -39,6 +44,17 @@ export default function Categories({ label, hint }) {
         </section>
       ) : (
         <div className="cats">
+          <article className="card cat">
+            <div className="open">
+              {allPhoto.data?.image ? <img className="ring" src={allPhoto.data.image} alt="" /> : <span className="ring">All</span>}
+              <h2>All products</h2>
+              <span className="small faint">The first circle on Shop all</span>
+            </div>
+            <p />
+            <footer>
+              <button type="button" className="btn sm" disabled={!allPhoto.data} onClick={() => setEditingAll(true)}>Change photo</button>
+            </footer>
+          </article>
           {categories.map((c) => {
             const mine = inCategory(c.id)
             const low = mine.filter(isLow).length
@@ -63,6 +79,8 @@ export default function Categories({ label, hint }) {
           })}
         </div>
       )}
+
+      {editingAll && <AllPhotoDrawer image={allPhoto.data.image} onClose={() => setEditingAll(false)} onSaved={allPhoto.load} />}
 
       {editing && (
         <CategoryDrawer

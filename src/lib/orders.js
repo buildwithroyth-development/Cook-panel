@@ -29,6 +29,8 @@ export function useOrders() {
 
   useEffect(() => {
     load()
+    window.addEventListener('orders:new', load) // the new-order alert saw one: show it
+    return () => window.removeEventListener('orders:new', load)
   }, [load])
 
   return { orders, error, load }

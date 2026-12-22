@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import OrderAlert from './OrderAlert.jsx'
 import Sidebar from './Sidebar.jsx'
 import TopBar from './TopBar.jsx'
 import { PAGES } from '../nav.js'
@@ -32,6 +33,7 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+      <OrderAlert />
     </div>
   )
 }

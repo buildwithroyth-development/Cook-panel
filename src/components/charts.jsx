@@ -55,7 +55,7 @@ export function RankBars({ rows, total }) {
 }
 
 // A fixed colour for each name, so changing the period never repaints a slice.
-const HUE = { UPI: '#2E78C7', Card: '#7B4FB8', COD: '#C58511', Website: '#9B2335', Phone: '#2E78C7', WhatsApp: '#14976B', 'In person': '#C58511' }
+const HUE = { UPI: '#2E78C7', Card: '#7B4FB8', COD: '#C58511', Website: '#56755D', Phone: '#2E78C7', WhatsApp: '#14976B', 'In person': '#C58511' }
 const hue = (name) => HUE[name] ?? '#8A7F76'
 
 export function Donut({ rows }) {
@@ -127,12 +127,12 @@ export function SalesChart({ days, metric }) {
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#9B2335" stopOpacity=".28" />
-                  <stop offset="1" stopColor="#9B2335" stopOpacity="0" />
+                  <stop offset="0" stopColor="#56755D" stopOpacity=".28" />
+                  <stop offset="1" stopColor="#56755D" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <polygon points={`${x(0)},100 ${points} ${x(n - 1)},100`} fill="url(#fade)" />
-              <polyline points={points} fill="none" stroke="#9B2335" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <polyline points={points} fill="none" stroke="#56755D" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </svg>
           )}
           {n > 1 && average > 0 && <i className="avg" style={{ bottom: `${(average / top) * 100}%` }} />}

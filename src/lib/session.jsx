@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { api } from './api.js'
 import { auth } from './firebase.js'
 import { clearCatalogue } from './catalogue.js'
 import { clearOrders } from './orders.js'
@@ -46,5 +47,9 @@ export function SessionProvider({ children }) {
     }
   }
 
-  return <Session.Provider value={{ user, signIn, signOut: () => signOut(auth) }}>{children}</Session.Provider>
+  // The API emails the link. An address that is not an admin gets the same answer,
+  // so this page does not tell strangers who the staff are.
+  const resetPassword = (email) => api('/auth/reset-password', { method: 'POST', body: { email: email.trim() } })
+
+  return <Session.Provider value={{ user, signIn, resetPassword, signOut: () => signOut(auth) }}>{children}</Session.Provider>
 }

@@ -11,14 +11,15 @@ export const NAV = [
       { path: '/products', label: 'Products', icon: 'box', hint: 'Prices, photos, offers and visibility on the website.' },
       { path: '/categories', label: 'Categories', icon: 'grid', hint: 'Open a category to see and add its products.' },
       { path: '/inventory', label: 'Inventory', icon: 'stock', hint: 'One row for each pack size.' },
-      { path: '/coupons', label: 'Coupons & combos', icon: 'tag', hint: 'Live coupons and combos show on the Offers page.' },
+      { path: '/coupons', label: 'Coupons & combos', icon: 'tag', hint: 'Live coupons and combos show on the website.' },
     ],
   },
   {
     group: 'Customers',
     items: [
       { path: '/customers', label: 'Customers', icon: 'users', hint: 'Everyone who has ordered.' },
-      { path: '/reviews', label: 'Reviews', icon: 'star', hint: 'Only approved reviews appear on the website.' },
+      { path: '/reviews', label: 'Reviews', icon: 'star', hint: 'Hide a review to take it off the website.' },
+      { path: '/inbox', label: 'Messages', icon: 'bell', hint: 'Contact-form messages and newsletter subscribers.' },
     ],
   },
   {
