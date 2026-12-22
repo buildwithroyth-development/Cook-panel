@@ -1,6 +1,6 @@
-// Screens marked soon are finished but only save on this computer, so they stay out of the menu.
-// Set VITE_SHOW_UNFINISHED=true in the dev server to see them while working on them.
-const SHOW_SOON = import.meta.env.DEV && import.meta.env.VITE_SHOW_UNFINISHED === 'true'
+// Screens marked soon only save on this computer or show sample data. Each one says so at the top of its page.
+// Set VITE_HIDE_UNFINISHED=true at build time to take them out of the menu again.
+const SHOW_SOON = import.meta.env.VITE_HIDE_UNFINISHED !== 'true'
 
 const ALL = [
   {
