@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cookwithsangeetha-api.vercel.app/api/:path*" },
+    { "source": "/((?!assets/|images/).*)", "destination": "/index.html" }
+  ]
+}

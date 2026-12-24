@@ -1,0 +1,52 @@
+/* Look and feel: warm paper, maroon and turmeric, and a kolam motif.
+   Loaded last. Remove its import in main.jsx (and restore the fonts in global.css) to go back. */
+:root{
+ --serif:"Fraunces",Georgia,serif;
+ --sans:"Figtree","Segoe UI",Roboto,Arial,sans-serif;
+ --script:"Caveat","Segoe Script",cursive;
+ --bg:#FBF8F0;--beige:#F3EEE2;--line:#E5DDCB;
+ --kolam:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2744%27%20height%3D%2724%27%20viewBox%3D%270%200%2044%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M0%2012C8%2012%2014%202%2022%202s14%2010%2022%2010C36%2012%2030%2022%2022%2022S8%2012%200%2012z%27/%3E%3Ccircle%20cx%3D%2722%27%20cy%3D%2712%27%20r%3D%272.6%27%20fill%3D%27black%27/%3E%3Ccircle%20cx%3D%270%27%20cy%3D%2712%27%20r%3D%271.6%27%20fill%3D%27black%27/%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2712%27%20r%3D%271.6%27%20fill%3D%27black%27/%3E%3C/svg%3E");
+}
+html,body{background:var(--bg)}
+h1,h2{font-weight:600;letter-spacing:-.015em;font-optical-sizing:auto}
+.hdr,.tabbar{background:#FFFFFF}
+.logo b,.box h3,.craft h3,.frame blockquote{font-weight:600}
+
+/* handwritten line above a heading */
+.kicker{display:block;font-family:var(--script);font-weight:700;font-size:1.55rem;line-height:1.1;color:#557359;transform:rotate(-2deg);transform-origin:left bottom;margin-bottom:2px}
+.ttl .kicker,.shop .head .kicker{transform-origin:center}
+.craft .kicker{color:var(--gold)}
+
+/* kolam line under centred headings */
+.ttl h2::after,.shop .head h2::after{content:"";display:block;width:132px;height:24px;margin:10px auto 0;background:var(--gold2);-webkit-mask:var(--kolam) center/44px 24px repeat-x;mask:var(--kolam) center/44px 24px repeat-x}
+
+/* banner: the accent words in turmeric italic, and a kolam border along the bottom */
+.hero h1 em,.hero h2 em{font-style:italic;font-weight:500;color:var(--gold)}
+.strip{position:relative;font-weight:700}
+.strip::before,.craft::before,.ftr::before{content:"";display:block;height:24px;background:var(--gold);-webkit-mask:var(--kolam) center/44px 24px repeat-x;mask:var(--kolam) center/44px 24px repeat-x}
+.strip::before{position:absolute;left:0;right:0;top:-24px;z-index:2;pointer-events:none}
+
+.price,.bigprice,.pc-price b,.combo-price b{font-family:var(--sans);font-weight:800;font-variant-numeric:lining-nums tabular-nums}
+
+.blk.tint,.tint{background:radial-gradient(circle,rgba(86,117,93,.11) 1.2px,transparent 1.6px) 0 0/22px 22px,var(--beige)}
+
+/* the slow-made section */
+.craft{position:relative;padding-top:56px;background:radial-gradient(ellipse 80% 60% at 50% 0,#56755D 0,var(--leaf2) 70%)}
+.craft::before{position:absolute;left:0;right:0;top:12px;opacity:.55}
+.craft figure{border:1px solid rgba(232,217,181,.35);border-radius:999px 999px 18px 18px}
+.craft figure .im{aspect-ratio:1}
+.craft figcaption{text-align:center}
+.ftr::before{opacity:.75}
+
+/* about: the portrait leads */
+.frame .lg{width:180px;height:180px}
+.story .frame{border:1px solid var(--line);box-shadow:0 0 0 8px #FFFFFF,0 0 0 9px var(--gold),0 26px 50px -20px rgba(52,73,58,.35)}
+
+/* a little life, only where a mouse is used */
+@media(hover:hover){
+ .craft figure img{transition:transform .35s var(--ease-out)}
+ .craft figure:hover img{transform:scale(1.04)}
+}
+@media(max-width:600px){.kicker{font-size:1.35rem}.craft figure{border-radius:160px 160px 18px 18px}}
+@media(prefers-reduced-motion:reduce){.craft figure img{transition:none}.craft figure:hover img{transform:none}}
+

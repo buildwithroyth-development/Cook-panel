@@ -1,0 +1,50 @@
+/* Motion: only where it shows that something happened. Browsing stays still. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+
+/* press feedback */
+.btn{transition:background-color .15s ease,transform .16s var(--ease-out)}
+.step button,.qty button,.opts button,.bnav button{transition:transform .12s var(--ease-out)}
+.step button:active:not(:disabled),.qty button:active:not(:disabled),.opts button:active,.bnav button:active{transform:scale(.92)}
+
+/* the other things people tap. `scale` sits on top of any transform they already have */
+.icons a,.navl a,.hsearch button,.sg-all,.qv-x,.qv-sz button,.chip,.ptabs button,.filter-toggle{transition:scale .14s var(--ease-out),background-color .15s ease,border-color .15s ease}
+.icons a:active,.navl a:active,.hsearch button:active,.sg-all:active,.qv-x:active,.qv-sz button:active:not(:disabled),.chip:active,.ptabs button:active,.filter-toggle:active{scale:.96}
+.tabbar svg,.chipbar i{transition:scale .14s var(--ease-out),box-shadow .15s ease}
+.chipbar i{transition:scale .5s var(--ease-out),box-shadow .15s ease}
+.tabbar a:active svg,.chipbar a:active i{scale:.92}
+/* the press is shown by the element itself, so drop the phone's grey flash; no double-tap zoom on quick taps */
+a,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* confirmation message drops in from the top edge, and leaves the same way */
+.toast{transform:translate(-50%,-14px);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.toast.show{transform:translate(-50%,0)}
+
+/* quick view */
+.qv-ov{transition:opacity .22s var(--ease-out)}
+.qv-ov:not(.on){pointer-events:none}
+.qv{transform:scale(.96);transition:transform .22s var(--ease-out)}
+.qv-ov.on .qv{transform:none}
+
+/* banner: the incoming slide's words rise in a moment after it arrives */
+.hero .sl .tx>div{transition:opacity .5s ease .25s,transform .6s var(--ease-out) .25s}
+.hero .sl:not(.on) .tx>div{opacity:0;transform:translateY(14px);transition-delay:0s}
+
+/* answers to questions */
+.faq details[open] p{animation:answer-in .2s var(--ease-out)}
+@keyframes answer-in{from{opacity:0;transform:translateY(-6px)}}
+
+/* gentler for people who ask for less motion: keep the fades, drop the movement */
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .btn,.step button,.qty button,.opts button,.bnav button,.wa{transition-property:background-color,opacity}
+ .btn:active:not(:disabled),.step button:active:not(:disabled),.qty button:active:not(:disabled),.opts button:active,.bnav button:active,.wa:active{transform:none}
+ .toast,.toast.show{transform:translate(-50%,0);transition-property:opacity}
+ .qv{transform:none;transition:none}
+ .hero .track{transition:none}
+ .hero .sl .tx>div,.hero .sl:not(.on) .tx>div{transform:none;transition:opacity .3s ease}
+ .bnav .dt{transition:none}
+ .icons a:active,.navl a:active,.hsearch button:active,.sg-all:active,.qv-x:active,.qv-sz button:active:not(:disabled),.chip:active,.ptabs button:active,.filter-toggle:active,.tabbar a:active svg,.chipbar a:active i{scale:none}
+ .faq details[open] p{animation-name:answer-fade}
+}
+@keyframes answer-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.chipbar i:hover{scale:none}}

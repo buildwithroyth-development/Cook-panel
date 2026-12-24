@@ -1,0 +1,84 @@
+/* Header and navigation: a categories dropdown on wide screens, a slide-in menu on phones. */
+.burger{display:none}
+.hsearch button .ico{display:none}
+.tabbar a{position:relative}
+.tabbar em{position:absolute;top:5px;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--green);color:#fff;font-style:normal;font-size:.68rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* shared category list */
+.catlinks{list-style:none;display:grid;gap:4px}
+.catlinks a{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:14px;transition:background-color .15s ease,scale .14s var(--ease-out)}
+.catlinks a:active{scale:.98}
+.catlinks .pic{flex:none;width:44px;height:44px;border-radius:999px 999px 10px 10px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 28%,#FBF8F0)}
+.catlinks .pic img{width:100%;height:100%;object-fit:cover}
+.catlinks b{display:block;font-weight:700;font-size:.92rem;line-height:1.25}
+.catlinks small{display:block;font-size:.76rem;color:var(--soft)}
+@media(hover:hover){.catlinks a:hover{background:var(--beige)}}
+
+/* ===== wide screens ===== */
+@media(min-width:861px){
+ .hdr{z-index:30}
+ .navl{border-top:1px solid var(--line);padding-top:7px;padding-bottom:8px}
+ .catmenu{position:relative}
+ .catmenu>button{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 15px;border-radius:999px;font-weight:600;font-size:.9rem;transition:background-color .15s ease,scale .14s var(--ease-out)}
+ .catmenu>button:active{scale:.96}
+ .catmenu>button:hover,.catmenu>button[aria-expanded=true]{background:var(--beige)}
+ .catmenu>button .ico{transition:rotate .18s var(--ease-out)}
+ .catmenu>button[aria-expanded=true] .ico{rotate:180deg}
+ /* grows out of the button; leaves a little faster than it arrives */
+ .catpanel{position:absolute;top:calc(100% + 10px);left:0;width:min(620px,86vw);max-height:calc(100vh - 220px);overflow:auto;padding:10px;background:#FFFFFF;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px;box-shadow:0 24px 48px -18px rgba(52,73,58,.35);transform-origin:top left;opacity:0;scale:.97;visibility:hidden;transition:opacity .12s var(--ease-out),scale .12s var(--ease-out),visibility 0s .12s}
+ .catpanel.open{opacity:1;scale:1;visibility:visible;transition:opacity .18s var(--ease-out),scale .18s var(--ease-out),visibility 0s}
+ .catpanel .catlinks{grid-template-columns:1fr 1fr}
+ .menu{display:none}
+}
+
+/* ===== phones and small tablets ===== */
+@media(max-width:860px){
+ /* one line of offer; the phone number is in the menu and on the page */
+ .topbar .call{display:none}
+ /* the logo row scrolls away and the search stays at the top */
+ .hdr{position:sticky;top:-56px;z-index:30}
+ .hdr-in{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"menu logo icons" "search search search";align-items:center;gap:8px;padding-top:8px;padding-bottom:10px}
+ .burger{grid-area:menu;display:grid;place-items:center;width:44px;height:48px;border-radius:12px;color:var(--green2);transition:scale .14s var(--ease-out)}
+ .burger:active{scale:.92}
+ .burger .ico{width:26px;height:26px}
+ .logo{grid-area:logo;gap:9px;min-width:0}
+ .logo img{width:44px;height:44px;box-shadow:0 0 0 2px var(--gold)}
+ .logo b{font-size:1.02rem;line-height:1.15}
+ .hsearch{grid-area:search}
+ .hsearch button{padding:0;width:56px;display:grid;place-items:center}
+ .hsearch button .ico{display:block}
+ .hsearch button span{display:none}
+ .hsearch input{min-width:0;padding:0 18px}
+ .icons{grid-area:icons;gap:0}
+ .icons a{min-width:44px;min-height:48px}
+ .icons .acct{display:none}
+ .navl{display:none}
+ .wa{width:50px;height:50px;right:10px;bottom:72px}
+ .wa svg{width:28px;height:28px}
+ section[id],div[id]{scroll-margin-top:72px}
+}
+@media(max-width:360px){
+ .hdr-in{padding-left:12px;padding-right:12px;gap:6px}
+ .logo{gap:7px}.logo img{width:36px;height:36px}.logo b{font-size:.92rem}
+ .icons a{min-width:38px}
+}
+
+/* slide-in menu */
+.menu{border:0;padding:0;margin:0;height:100%;max-height:100%;width:min(340px,88vw);background:#FFFFFF;color:var(--ink);translate:-100% 0;transition:translate .2s cubic-bezier(.32,.72,0,1),overlay .2s allow-discrete,display .2s allow-discrete}
+.menu[open]{translate:0 0;transition-duration:.28s}
+@starting-style{.menu[open]{translate:-100% 0}}
+.menu::backdrop{background:rgba(30,44,34,.55);opacity:0;transition:opacity .2s ease,overlay .2s allow-discrete,display .2s allow-discrete}
+.menu[open]::backdrop{opacity:1}
+@starting-style{.menu[open]::backdrop{opacity:0}}
+html:has(.menu[open]){overflow:hidden}
+.menu-in{display:flex;flex-direction:column;min-height:100%}
+.menu-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 18px;background:var(--green2);color:#fff}
+.menu-h b{font-family:var(--serif);font-weight:600;font-size:1.3rem}
+.menu-h button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.menu nav{display:flex;flex-direction:column;padding:8px}
+.menu nav a{display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:12px;font-weight:600}
+.menu nav a.on{background:var(--tint);color:var(--green);font-weight:800}
+.menu h2{font-size:1.1rem;padding:14px 22px 6px;border-top:1px solid var(--line)}
+.menu .catlinks{padding:0 8px 12px}
+.menu-f{margin-top:auto;display:grid;gap:10px;padding:16px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.menu,.menu[open]{translate:0 0;transition:none}.catpanel,.catpanel.open{scale:1}}
