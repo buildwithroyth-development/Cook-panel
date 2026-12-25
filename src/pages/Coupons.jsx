@@ -1,16 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ComboDrawer, CouponDrawer } from '../components/CouponDrawers.jsx'
 import Icon from '../components/Icon.jsx'
+import LoadError from '../components/LoadError.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { Empty, Kpi, LocalNote, Seg, Switch } from '../components/ui.jsx'
+import { api } from '../lib/api.js'
 import { useCatalogue } from '../lib/catalogue.js'
 import { useLocal } from '../lib/local.js'
 import { daysTo, inr, today } from '../lib/products.js'
+import { fail } from '../lib/toast.js'
 
-const SAMPLE = [
-  { code: 'WELCOME10', type: 'percent', value: 10, max: 150, min: 299, limit: 0, used: 42, on: true, start: '', end: '' },
-  { code: 'COMBO50', type: 'flat', value: 50, max: 0, min: 499, limit: 100, used: 18, on: true, start: '', end: '2026-12-31' },
-]
+// The server calls the on/off switch "active".
+const fromServer = (c) => ({ ...c, on: c.active !== false })
+const toServer = ({ name, desc = '', price, items, on }) => ({ name, desc, price, items, active: on })
 
 const discount = (c) => (c.type === 'flat' ? `Flat ${inr(c.value)} off` : `${c.value}% off${c.max ? `, up to ${inr(c.max)}` : ''}`)
 
@@ -28,8 +30,25 @@ const ending = (c) => isLive(c) && c.end && daysTo(c.end) <= 30
 
 export default function Coupons({ label, hint }) {
   const { products } = useCatalogue()
-  const [coupons, setCoupons] = useLocal('coupons', SAMPLE)
-  const [combos, setCombos] = useLocal('combos', [])
+  const [coupons, setCoupons] = useLocal('coupons', [])
+  const [loaded, setCombos] = useState(null) // combos are saved on the server
+  const [comboError, setComboError] = useState('')
+  const combos = loaded ?? []
+
+  function loadCombos() {
+    setComboError('')
+    api('/combos').then((list) => setCombos(list.map(fromServer)), (err) => setComboError(err.message))
+  }
+  useEffect(loadCombos, [])
+
+  async function saveCombo(combo, item) {
+    const saved = fromServer(await api(combo ? `/combos/${combo.id}` : '/combos', { method: combo ? 'PUT' : 'POST', body: toServer(item) }))
+    setCombos((all) => (combo ? all.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...(all ?? [])]))
+  }
+  async function removeCombo(combo) {
+    await api(`/combos/${combo.id}`, { method: 'DELETE' })
+    setCombos((all) => all.filter((x) => x.id !== combo.id))
+  }
   const [tab, setTab] = useState('all')
   const [editing, setEditing] = useState(null) // { kind: 'coupon' | 'combo', index: number | 'new' }
 
@@ -55,7 +74,8 @@ export default function Coupons({ label, hint }) {
           </>
         }
       />
-      <LocalNote />
+      <LocalNote>Coupons are saved on this computer only for now. Combos are saved on the server and reach the website.</LocalNote>
+      {comboError && <LoadError message={comboError} onRetry={loadCombos} />}
       <div className="kpis">
         <Kpi tone="green" icon="tag" label="Live coupons" value={coupons.filter(isLive).length} note="Shoppers can use these" onClick={() => setTab('live')} pressed={tab === 'live'} />
         <Kpi tone="amber" icon="warn" label="Ending soon" value={coupons.filter(ending).length} note="Within 30 days" onClick={() => setTab('ending')} pressed={tab === 'ending'} />
@@ -117,7 +137,9 @@ export default function Coupons({ label, hint }) {
 
         <section className="card">
           <header><h2>Combo packs</h2></header>
-          {combos.length === 0 ? (
+          {!loaded ? (
+            <Empty title={comboError ? 'Combos not loaded' : 'Loading combos…'} note={comboError} />
+          ) : combos.length === 0 ? (
             <Empty title="No combos" note="Bundle two or more products at one price." />
           ) : (
             <table className="stackable">
@@ -135,7 +157,7 @@ export default function Coupons({ label, hint }) {
                       <td className="num money">{inr(c.price)}</td>
                       <td className="hide-s small muted">{items.map((p) => p.name).join(' + ') || '—'}</td>
                       <td className="hide-s num">{inr(save)} <span className="faint small">({full ? Math.round((save / full) * 100) : 0}%)</span></td>
-                      <td className="r"><Switch checked={c.on} label={`Show ${c.name}`} onChange={(on) => setCombos((all) => all.map((x, k) => (k === i ? { ...x, on } : x)))} /></td>
+                      <td className="r"><Switch checked={c.on} label={`Show ${c.name}`} onChange={(on) => saveCombo(c, { ...c, on }).catch((err) => fail(err.message))} /></td>
                       <td className="r"><button type="button" className="btn sm" onClick={() => setEditing({ kind: 'combo', index: i })}>Edit</button></td>
                     </tr>
                   )
@@ -159,8 +181,8 @@ export default function Coupons({ label, hint }) {
         <ComboDrawer
           combo={editing.index === 'new' ? null : combos[editing.index]}
           products={products ?? []}
-          onSave={(item) => setCombos((all) => replace(all, editing.index, { ...item, id: item.id ?? `c${Date.now()}` }))}
-          onDelete={() => setCombos((all) => drop(all, editing.index))}
+          onSave={(item) => saveCombo(combos[editing.index], item)}
+          onDelete={() => removeCombo(combos[editing.index])}
           onClose={() => setEditing(null)}
         />
       )}

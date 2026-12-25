@@ -91,13 +91,26 @@ export function ComboDrawer({ combo, products, onSave, onDelete, onClose }) {
   const full = f.items.reduce((total, id) => total + (products.find((p) => p.id === id)?.sizes[0]?.price ?? 0), 0)
   const toggle = (id) => setF({ ...f, items: f.items.includes(id) ? f.items.filter((x) => x !== id) : [...f.items, id] })
 
+  const busy = useRef(false)
+  async function run(action, done) {
+    if (busy.current) return
+    busy.current = true
+    try {
+      await action()
+      toast(done)
+      closer.current()
+    } catch (err) {
+      fail(err.message)
+    } finally {
+      busy.current = false
+    }
+  }
+
   function save() {
     if (!f.name.trim()) return fail('Enter a name')
     if (f.items.length < 2) return fail('Pick at least two products')
     if (!(num(f.price) > 0)) return fail('Enter the combo price')
-    onSave({ ...f, name: f.name.trim(), price: num(f.price) })
-    toast('Combo saved')
-    closer.current()
+    run(() => onSave({ ...f, name: f.name.trim(), price: num(f.price) }), 'Combo saved')
   }
 
   return (
@@ -145,9 +158,8 @@ export function ComboDrawer({ combo, products, onSave, onDelete, onClose }) {
           message={`“${combo.name}” will be removed for good. This cannot be undone.`}
           confirmLabel="Delete combo"
           onConfirm={() => {
-            onDelete()
-            toast('Combo deleted')
-            closer.current()
+            setConfirming(false)
+            run(onDelete, 'Combo deleted')
           }}
           onCancel={() => setConfirming(false)}
         />

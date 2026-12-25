@@ -4,17 +4,10 @@ import { Empty, LocalNote, Seg } from '../components/ui.jsx'
 import { useLocal } from '../lib/local.js'
 import { toast } from '../lib/toast.js'
 
-const SAMPLE = [
-  { id: 'r1', product: 'Idli Podi', name: 'Ravi Kumar', stars: 4, text: 'Good taste, packaging is neat.', status: 'Pending', reply: '' },
-  { id: 'r2', product: 'Sambar Powder', name: 'Meena S', stars: 5, text: 'Tastes just like homemade. Will order again.', status: 'Pending', reply: '' },
-  { id: 'r3', product: 'Ragi Malt', name: 'Anil P', stars: 2, text: 'The pack arrived with a small tear.', status: 'Pending', reply: '' },
-  { id: 'r4', product: 'Veg Masala', name: 'Divya R', stars: 5, text: 'Very fresh and fragrant.', status: 'Approved', reply: 'Thank you, Divya!' },
-]
-
 const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
 export default function Reviews({ label, hint }) {
-  const [reviews, setReviews] = useLocal('reviews', SAMPLE)
+  const [reviews, setReviews] = useLocal('reviews', [])
   const [tab, setTab] = useState('Pending')
   const [rating, setRating] = useState('')
   const [replying, setReplying] = useState(null) // review id
@@ -31,7 +24,7 @@ export default function Reviews({ label, hint }) {
   return (
     <>
       <PageHeader title={label} hint={hint} />
-      <LocalNote>These are sample reviews, saved on this computer only. Shoppers' reviews do not reach this screen yet.</LocalNote>
+      <LocalNote>Reviews here are saved on this computer only. Shoppers' reviews do not reach this screen yet.</LocalNote>
       <div className="half sumrow">
         <section className="card pad">
           <small className="b muted">Average rating</small>
