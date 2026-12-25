@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Drawer from '../components/Drawer.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { Pager, SortHeader } from '../components/table.jsx'
 import { AVATAR_TONES, Empty, SearchField, initials, usePaging } from '../components/ui.jsx'
+import { api } from '../lib/api.js'
 import { downloadCsv } from '../lib/local.js'
 import { LABEL, TONE, customersFrom, dueFrom, lastOrderDate, matches, niceDay, useOrders, waLink } from '../lib/orders.js'
 import { inr } from '../lib/products.js'
@@ -32,7 +33,7 @@ function CustomerDrawer({ customer: c, onClose }) {
       <div className="od-money">
         <div><small>Total spent</small><b className="num">{inr(c.spent)}</b></div>
         <div><small>Orders</small><b className="num">{c.orders.length}</b></div>
-        <div className={due > 0 ? 'owe' : ''}><small>{due > 0 ? 'Still to collect' : 'Last order'}</small><b className="num">{due > 0 ? inr(due) : niceDay(lastOrderDate(c))}</b></div>
+        <div className={due > 0 ? 'owe' : ''}><small>{due > 0 ? 'Still to collect' : 'Last order'}</small><b className="num">{due > 0 ? inr(due) : c.orders.length ? niceDay(lastOrderDate(c)) : '—'}</b></div>
       </div>
 
       <section className="od-card">
@@ -74,11 +75,20 @@ function CustomerDrawer({ customer: c, onClose }) {
 
 export default function Customers({ label, hint }) {
   const { orders, error, load } = useOrders()
+  const [accounts, setAccounts] = useState(null)
+  const [accountError, setAccountError] = useState('')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState({ key: 'last', dir: -1 })
   const [open, setOpen] = useState(null)
 
-  const list = customersFrom(orders ?? [])
+  function loadAccounts() {
+    setAccountError('')
+    api('/customers').then(setAccounts, (err) => setAccountError(err.message))
+  }
+  useEffect(loadAccounts, [])
+  const ready = orders && accounts
+
+  const list = customersFrom(orders ?? [], accounts ?? [])
     .filter((c) => matches(`${c.name}${c.phone}${c.email}`, query))
     .sort((a, b) => {
       const x = SORT_BY[sort.key](a)
@@ -108,9 +118,9 @@ export default function Customers({ label, hint }) {
           </button>
         }
       />
-      {error && <LoadError message={error} onRetry={load} />}
-      {!orders ? (
-        !error && <section className="card empty">Loading customers…</section>
+      {(error || accountError) && <LoadError message={error || accountError} onRetry={() => { load(); loadAccounts() }} />}
+      {!ready ? (
+        !error && !accountError && <section className="card empty">Loading customers…</section>
       ) : (
         <>
           <div className="bar">
@@ -123,7 +133,7 @@ export default function Customers({ label, hint }) {
           </div>
           <section className="card">
             {list.length === 0 ? (
-              <Empty title="No customers found" note={orders.length ? 'Try another search.' : 'People who order from the website will show here.'} />
+              <Empty title="No customers found" note={query ? 'Try another search.' : 'People who sign in or order on the website will show here.'} />
             ) : (
               <>
                 <table className="stackable cust">
@@ -150,12 +160,12 @@ export default function Customers({ label, hint }) {
                               </div>
                             </div>
                           </td>
-                          <td className="num">{c.orders.length}<span className="only-s"> order{c.orders.length > 1 ? 's' : ''}</span></td>
+                          <td className="num">{c.orders.length}<span className="only-s"> order{c.orders.length === 1 ? '' : 's'}</span></td>
                           <td>
                             <div className="num b">{inr(c.spent)}</div>
                             {due > 0 && <span className="small payline pt-amber">Collect {inr(due)}</span>}
                           </td>
-                          <td className="num hide-s muted">{niceDay(lastOrderDate(c))}</td>
+                          <td className="num hide-s muted">{c.orders.length ? niceDay(lastOrderDate(c)) : '—'}</td>
                           <td className="r">
                             <button type="button" className="btn sm icon" title="View customer" aria-label={`View ${c.name}`} onClick={() => setOpen(c)}>
                               <Icon name="eye" size={14} />

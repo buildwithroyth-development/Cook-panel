@@ -111,17 +111,25 @@ export const waLink = (phone) => `https://wa.me/91${String(phone ?? '').replace(
 
 export const matches = (text, query) => text.toLowerCase().replace(/\s/g, '').includes(query.toLowerCase().replace(/\s/g, ''))
 
-// One entry per phone number, built from the orders.
-export function customersFrom(orders) {
-  const map = new Map()
+// One entry per account. Orders with no account (or a deleted one) are grouped by phone number.
+export function customersFrom(orders, accounts = []) {
+  const map = new Map(accounts.map((a) => {
+    const at = a.addresses?.[0]
+    const addr = at ? [at.line, at.city, `${at.state ?? ''} ${at.pin ?? ''}`.trim()].filter(Boolean).join(', ') : ''
+    return [a.id, { key: a.id, name: a.name, phone: a.phone, email: a.email ?? '', addr, orders: [], spent: 0 }]
+  }))
   for (const o of orders) {
-    const key = o.phone || o.name
-    const c = map.get(key) ?? { key, name: o.name, phone: o.phone ?? '', email: o.email ?? '', addr: o.addr ?? '', orders: [], spent: 0 }
+    const key = o.customerId || o.phone || o.name
+    const c = map.get(key) ?? { key, name: '', phone: '', email: '', addr: '', orders: [], spent: 0 }
+    c.name ||= o.name
+    c.phone ||= o.phone ?? ''
+    c.email ||= o.email ?? ''
+    c.addr ||= o.addr ?? ''
     c.orders.push(o)
     if (isSale(o)) c.spent += o.total
     map.set(key, c)
   }
-  return [...map.values()]
+  return [...map.values()].map((c) => ({ ...c, name: c.name || c.email, phone: c.phone ?? '' }))
 }
 
 export const lastOrderDate = (c) => c.orders.reduce((latest, o) => (o.date > latest ? o.date : latest), '')
