@@ -6,7 +6,15 @@ import { LABEL, TONE } from '../lib/orders.js'
 import { inr } from '../lib/products.js'
 import { fail, toast } from '../lib/toast.js'
 
-const CHOICES = ['New', 'Delivered', 'Cancelled', 'Refunded']
+// Where an order may go from each status. Keep in step with NEXT in Cook-API's order.service.js.
+// Packed is left out of every list: the panel no longer offers it.
+const NEXT = {
+  New: ['Delivered', 'Cancelled', 'Refunded'],
+  Packed: ['Delivered', 'Cancelled', 'Refunded'],
+  Delivered: ['Refunded'],
+  Cancelled: ['Refunded'],
+  Refunded: [],
+}
 const MENU_HEIGHT = 168
 
 // The order's status: a coloured pill that opens a small menu. Cancelling or refunding asks first.
@@ -18,8 +26,8 @@ export default function StatusSelect({ order: o, onChanged, disabled }) {
   const [menu, setMenu] = useState(null) // { left, top, up } while open
   const [active, setActive] = useState(0)
 
-  // An order from the old three-step flow can still be Packed; show it, but do not offer it.
-  const choices = CHOICES.includes(o.status) ? CHOICES : [o.status, ...CHOICES]
+  const choices = [o.status, ...(NEXT[o.status] ?? [])]
+  const final = choices.length === 1
 
   useEffect(() => {
     if (!menu) return
@@ -87,18 +95,19 @@ export default function StatusSelect({ order: o, onChanged, disabled }) {
       <button
         ref={button}
         type="button"
-        className={`sx ${TONE[o.status]}`}
+        className={`sx ${TONE[o.status]}${final ? ' final' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={Boolean(menu)}
         aria-controls={menu ? id : undefined}
-        aria-label={`Status of order ${o.id}: ${LABEL[o.status]}. Change`}
-        disabled={busy || disabled}
+        aria-label={`Status of order ${o.id}: ${LABEL[o.status]}.${final ? '' : ' Change'}`}
+        disabled={busy || disabled || final}
+        title={final ? 'This status cannot be changed' : undefined}
         onClick={() => (menu ? setMenu(null) : open())}
         onKeyDown={onKey}
       >
         <i aria-hidden="true" />
         {LABEL[o.status]}
-        <Icon name="chev" size={12} />
+        {!final && <Icon name="chev" size={12} />}
       </button>
       {menu && (
         <>
